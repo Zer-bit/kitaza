@@ -93,6 +93,53 @@ async fn a_product_is_logged_only_when_something_changed(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+async fn an_edited_expense_and_withdrawal_are_logged_once_each(pool: PgPool) {
+    let app = TestApp::new(pool);
+    let owner = app.register("edits@example.com").await;
+    let expense_id = Uuid::new_v4();
+    let withdrawal_id = Uuid::new_v4();
+
+    let original = json!({
+        "expenses": [{ "id": expense_id, "category": "rent", "amount": 100 }],
+        "withdrawals": [{ "id": withdrawal_id, "amount": 150 }],
+    });
+    app.push(&owner, original.clone()).await;
+    // A retry of the same records is not an edit.
+    app.push(&owner, original).await;
+    app.push(
+        &owner,
+        json!({
+            "expenses": [{ "id": expense_id, "category": "rent", "amount": 1000 }],
+            "withdrawals": [{ "id": withdrawal_id, "amount": 500 }],
+        }),
+    )
+    .await;
+
+    let log = app.activity(&owner, "").await;
+    let mut seen = actions(&log);
+    seen.retain(|action| action.starts_with("expense") || action.starts_with("withdrawal"));
+    seen.sort();
+    assert_eq!(
+        seen,
+        vec![
+            "expense_changed",
+            "expense_recorded",
+            "withdrawal_changed",
+            "withdrawal_recorded"
+        ]
+    );
+
+    let changed = log["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|event| event["action"] == "expense_changed")
+        .unwrap();
+    assert_eq!(changed["details"]["previous_amount"], 100.0);
+    assert_eq!(changed["details"]["amount"], 1000.0);
+}
+
+#[sqlx::test(migrations = "./migrations")]
 async fn a_stock_count_records_what_was_found_and_the_difference(pool: PgPool) {
     let app = TestApp::new(pool);
     let owner = app.register("count@example.com").await;

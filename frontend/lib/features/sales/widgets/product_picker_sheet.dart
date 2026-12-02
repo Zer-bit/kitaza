@@ -13,7 +13,9 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../products/product_controller.dart';
 
 /// Bottom sheet for picking catalogue items into the cart. Stays open after a
-/// tap so a multi-item basket is a few taps rather than a few round trips.
+/// tap so a multi-item basket is a few taps rather than a few round trips,
+/// and closes when the keyboard's Done (✓) is pressed: the customer has
+/// chosen, so the cashier goes back to the sale.
 class ProductPickerSheet extends ConsumerStatefulWidget {
   const ProductPickerSheet({super.key, required this.onSelected});
 
@@ -46,16 +48,25 @@ class _ProductPickerSheetState extends ConsumerState<ProductPickerSheet> {
     super.dispose();
   }
 
-  Future<void> _pickByBarcode(String code) async {
-    if (code.trim().isEmpty) return;
-    final product = await ref
-        .read(productRepositoryProvider)
-        .findByBarcode(code);
-    if (product == null || !mounted) return;
-
-    widget.onSelected(product);
-    _controller.clear();
-    ref.read(productSearchTermProvider.notifier).update('');
+  /// The keyboard's Done (✓) or Enter. A USB or Bluetooth barcode gun types
+  /// a code and presses Enter too, so an exact barcode match is picked and
+  /// the sheet stays open for the next scan. Anything else (nothing typed,
+  /// or a name being searched) means the cashier is done choosing.
+  Future<void> _submit(String text) async {
+    final code = text.trim();
+    if (code.isNotEmpty) {
+      final product = await ref
+          .read(productRepositoryProvider)
+          .findByBarcode(code);
+      if (!mounted) return;
+      if (product != null) {
+        widget.onSelected(product);
+        _controller.clear();
+        ref.read(productSearchTermProvider.notifier).update('');
+        return;
+      }
+    }
+    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -82,9 +93,9 @@ class _ProductPickerSheetState extends ConsumerState<ProductPickerSheet> {
                   hintText: context.l10n.salePickerSearch,
                   prefixIcon: const Icon(Icons.search_rounded),
                 ),
-                // A USB or Bluetooth barcode gun types the code and presses
-                // Enter; an exact barcode match is picked straight away.
-                onSubmitted: _pickByBarcode,
+                // Shows Done (✓) on the phone's keyboard; see [_submit].
+                textInputAction: TextInputAction.done,
+                onSubmitted: _submit,
                 onChanged: (value) => _debouncer.run(
                   () => ref
                       .read(productSearchTermProvider.notifier)
@@ -138,12 +149,14 @@ class _ProductRow extends StatelessWidget {
       onTap: onTap,
       title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        product.isOutOfStock
-            ? context.l10n.saleOutOfStock
-            : context.l10n.saleStockLeft(
-                QuantityFormatter.exact(product.stockQuantity),
-                product.unitLabel,
-              ),
+        switch (product) {
+          Product(trackStock: false) => context.l10n.productNotCounted,
+          Product(isOutOfStock: true) => context.l10n.saleOutOfStock,
+          _ => context.l10n.saleStockLeft(
+            QuantityFormatter.exact(product.stockQuantity),
+            product.unitLabel,
+          ),
+        },
         style: theme.textTheme.bodySmall?.copyWith(
           color: product.isLowOnStock ? theme.colorScheme.error : null,
         ),

@@ -19,6 +19,7 @@ class CartLine {
     required this.unitPrice,
     required this.unitCost,
     this.productId,
+    this.stockLimit,
   });
 
   final String key;
@@ -28,15 +29,20 @@ class CartLine {
   final double unitPrice;
   final double unitCost;
 
+  /// The most this line may hold: what is on the shelf for a counted item,
+  /// null for anything not counted (a keypad amount, ice, load).
+  final double? stockLimit;
+
   double get total => unitPrice * quantity;
 
-  CartLine copyWith({double? quantity}) => CartLine(
+  CartLine copyWith({double? quantity, double? stockLimit}) => CartLine(
     key: key,
     productId: productId,
     productName: productName,
     quantity: quantity ?? this.quantity,
     unitPrice: unitPrice,
     unitCost: unitCost,
+    stockLimit: stockLimit ?? this.stockLimit,
   );
 
   factory CartLine.fromProduct(Product product, {double quantity = 1}) =>
@@ -47,6 +53,7 @@ class CartLine {
         quantity: quantity,
         unitPrice: product.sellingPrice,
         unitCost: product.costPrice,
+        stockLimit: product.sellableQuantity,
       );
 
   /// Stored on the sale line as a stable name, never translated: it is

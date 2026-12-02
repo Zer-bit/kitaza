@@ -109,6 +109,7 @@ class Device {
     storeId,
     DateTime.now().subtract(const Duration(days: 1)),
     DateTime.now().add(const Duration(days: 1)),
+    typedSaleCostPercent: 80,
   );
 
   Future<void> close() async {

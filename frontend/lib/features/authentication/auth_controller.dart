@@ -132,6 +132,21 @@ class AuthController extends AsyncNotifier<AuthSession?> {
     await _rememberStore(current, updated);
   }
 
+  /// The owner's answer to "of every ₱100 you type on the keypad, about how
+  /// much was puhunan?". A cloud store keeps it on the server, so every phone
+  /// and the server's own figures use it; an offline store keeps it here.
+  Future<void> setTypedSaleCost(int percent) async {
+    final current = state.value;
+    if (current == null || !current.access.isOwner) return;
+
+    final updated = current.isCloud
+        ? await ref
+              .read(teamApiProvider)
+              .updateStore(current.store.id, typedSaleCostPercent: percent)
+        : current.store.copyWith(typedSaleCostPercent: percent);
+    await _rememberStore(current, updated);
+  }
+
   Future<void> _rememberStore(AuthSession current, StoreProfile store) async {
     await _sessions.rememberStore(store);
 

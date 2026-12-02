@@ -52,7 +52,8 @@ List<RestockAdvice> suggestRestocks(
   final byLevel = <RestockAdvice>[];
 
   for (final MapEntry(key: product, value: forecast) in catalogue.entries) {
-    if (!product.isActive) continue;
+    // An item nobody counts has no count to reorder from.
+    if (!product.isActive || !product.trackStock) continue;
 
     if (forecast.isReliable) {
       final cover = forecast.coverDays(product.stockQuantity)!;

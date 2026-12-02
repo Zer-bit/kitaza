@@ -50,11 +50,14 @@ impl ExpenseService {
             .map(str::trim)
             .filter(|value| !value.is_empty());
 
+        let expense_id = request.id.unwrap_or_else(Uuid::new_v4);
+        let before = self.repository.find(store_id, expense_id).await?;
+
         let saved = self
             .repository
             .upsert(
                 store_id,
-                request.id.unwrap_or_else(Uuid::new_v4),
+                expense_id,
                 category.as_str(),
                 description,
                 money_from_f64(request.amount),
@@ -70,19 +73,21 @@ impl ExpenseService {
             })?;
         let expense = saved.expense;
 
-        if saved.inserted {
-            self.audit
-                .record(
-                    actor,
-                    AuditEntry::new(
-                        store_id,
-                        AuditAction::ExpenseRecorded,
-                        expense.id,
-                        json!({ "amount": expense.amount, "category": expense.category }),
-                    )
-                    .at(expense.occurred_at),
+        let entry = if saved.inserted {
+            Some(
+                AuditEntry::new(
+                    store_id,
+                    AuditAction::ExpenseRecorded,
+                    expense.id,
+                    json!({ "amount": expense.amount, "category": expense.category }),
                 )
-                .await;
+                .at(expense.occurred_at),
+            )
+        } else {
+            describe_expense_change(store_id, before.as_ref(), &expense)
+        };
+        if let Some(entry) = entry {
+            self.audit.record(actor, entry).await;
         }
 
         self.cache.invalidate_store(store_id).await;
@@ -141,5 +146,90 @@ impl ExpenseService {
 
     pub fn categories(&self) -> Vec<&'static str> {
         ExpenseCategory::all().iter().map(|c| c.as_str()).collect()
+    }
+}
+
+/// An edit is logged only when what the owner reads changed: the amount or
+/// the category. A retried push of the same expense logs nothing.
+pub(crate) fn describe_expense_change(
+    store_id: Uuid,
+    before: Option<&ExpenseView>,
+    after: &ExpenseView,
+) -> Option<AuditEntry> {
+    let before = before?;
+    if before.amount == after.amount && before.category == after.category {
+        return None;
+    }
+    Some(AuditEntry::new(
+        store_id,
+        AuditAction::ExpenseChanged,
+        after.id,
+        json!({
+            "amount": after.amount,
+            "previous_amount": before.amount,
+            "category": after.category,
+        }),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::Utc;
+    use rust_decimal::Decimal;
+    use uuid::Uuid;
+
+    use super::*;
+
+    fn expense(amount: i64, category: &str, description: Option<&str>) -> ExpenseView {
+        ExpenseView {
+            id: Uuid::nil(),
+            category: category.into(),
+            description: description.map(Into::into),
+            amount: Decimal::from(amount),
+            occurred_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn a_new_amount_is_logged_with_the_old_one() {
+        let entry = describe_expense_change(
+            Uuid::nil(),
+            Some(&expense(100, "rent", None)),
+            &expense(1_000, "rent", None),
+        )
+        .expect("an edit");
+
+        assert_eq!(entry.action, AuditAction::ExpenseChanged);
+        assert_eq!(entry.details["previous_amount"], json!(Decimal::from(100)));
+        assert_eq!(entry.details["amount"], json!(Decimal::from(1_000)));
+    }
+
+    #[test]
+    fn a_new_category_is_logged() {
+        let entry = describe_expense_change(
+            Uuid::nil(),
+            Some(&expense(100, "other", None)),
+            &expense(100, "rent", None),
+        );
+        assert!(entry.is_some());
+    }
+
+    #[test]
+    fn a_retried_push_or_a_new_note_logs_nothing() {
+        let before = expense(100, "rent", None);
+        assert!(describe_expense_change(Uuid::nil(), Some(&before), &before).is_none());
+        assert!(
+            describe_expense_change(
+                Uuid::nil(),
+                Some(&before),
+                &expense(100, "rent", Some("May"))
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn nothing_before_is_not_an_edit() {
+        assert!(describe_expense_change(Uuid::nil(), None, &expense(100, "rent", None)).is_none());
     }
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/route_paths.dart';
 import '../../core/formatting/peso_formatter.dart';
+import '../../core/formatting/quantity_formatter.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../data/repositories/data_revision.dart';
@@ -18,6 +19,7 @@ import 'widgets/amount_keypad.dart';
 import 'widgets/cart_line_tile.dart';
 import 'widgets/payment_method_picker.dart';
 import 'widgets/product_picker_sheet.dart';
+import 'widgets/stock_shortfall_dialog.dart';
 
 /// The five-second path: open, tap the amount, press Save. Everything else -
 /// picking products, changing payment method, adding a note - is optional and
@@ -37,6 +39,10 @@ class _RecordSaleScreenState extends ConsumerState<RecordSaleScreen> {
   /// the camera closes.
   String? _unknownCode;
 
+  /// The last scanned item refused for want of stock, asked about once the
+  /// camera closes: a dialog over the camera would hide what is in view.
+  ({String id, String name, double available})? _shortItem;
+
   double get _typedAmount => double.tryParse(_typed) ?? 0;
 
   /// Checkout scanning: every code either lands in the cart or is noted as
@@ -46,6 +52,7 @@ class _RecordSaleScreenState extends ConsumerState<RecordSaleScreen> {
     final products = ref.read(productRepositoryProvider);
     final cart = ref.read(saleCartProvider.notifier);
     _unknownCode = null;
+    _shortItem = null;
 
     await ref
         .read(barcodeScannerProvider)
@@ -57,14 +64,47 @@ class _RecordSaleScreenState extends ConsumerState<RecordSaleScreen> {
               _unknownCode = code;
               return l10n.scanUnknownTitle;
             }
-            cart.addProduct(product);
-            return l10n.scanAdded(product.name);
+            final available = cart.addProduct(product);
+            if (available != null) {
+              _shortItem = (
+                id: product.id,
+                name: product.name,
+                available: available,
+              );
+              return available <= 0
+                  ? l10n.saleStockNone(product.name)
+                  : l10n.saleStockOnly(
+                      product.name,
+                      QuantityFormatter.exact(available),
+                    );
+            }
+            final inCart = cart.quantityOf(product.id);
+            return l10n.scanAdded(
+              product.name,
+              QuantityFormatter.exact(inCart),
+            );
           },
         );
 
     final unknown = _unknownCode;
     if (unknown != null && mounted) await _offerToAdd(unknown);
+    final short = _shortItem;
+    if (short != null && mounted) {
+      await _explainShortfall(short.id, short.name, short.available);
+    }
   }
+
+  Future<void> _explainShortfall(
+    String productId,
+    String productName,
+    double available,
+  ) => StockShortfallDialog.show(
+    context,
+    ref,
+    productId: productId,
+    productName: productName,
+    available: available,
+  );
 
   Future<void> _offerToAdd(String code) async {
     final l10n = context.l10n;
@@ -100,7 +140,15 @@ class _RecordSaleScreenState extends ConsumerState<RecordSaleScreen> {
     ProductPickerSheet.show(
       context,
       onSelected: (product) {
-        ref.read(saleCartProvider.notifier).addProduct(product);
+        final available = ref
+            .read(saleCartProvider.notifier)
+            .addProduct(product);
+        if (available != null) {
+          // Closes the picker first, so the question is not hidden under it.
+          Navigator.pop(context);
+          _explainShortfall(product.id, product.name, available);
+          return;
+        }
         FeedbackMessenger.success(
           context,
           context.l10n.saleProductAdded(product.name),
@@ -215,9 +263,19 @@ class _RecordSaleScreenState extends ConsumerState<RecordSaleScreen> {
                 itemCount: cart.length,
                 itemBuilder: (context, index) => CartLineTile(
                   line: cart[index],
-                  onQuantityChanged: (quantity) => ref
-                      .read(saleCartProvider.notifier)
-                      .changeQuantity(cart[index].key, quantity),
+                  onQuantityChanged: (quantity) {
+                    final line = cart[index];
+                    final available = ref
+                        .read(saleCartProvider.notifier)
+                        .changeQuantity(line.key, quantity);
+                    if (available != null && line.productId != null) {
+                      _explainShortfall(
+                        line.productId!,
+                        line.productName,
+                        available,
+                      );
+                    }
+                  },
                   onRemove: () => ref
                       .read(saleCartProvider.notifier)
                       .remove(cart[index].key),

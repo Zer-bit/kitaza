@@ -27,6 +27,10 @@ class DashboardSummary {
     required this.lowStockCount,
     required this.health,
     this.bestSeller,
+    this.typedSalesTotal = 0,
+    this.typedSaleCostPercent = 80,
+    this.typedShareAnswered = true,
+    this.uncostedProductIds = const [],
   });
 
   final ReportPeriod period;
@@ -40,14 +44,27 @@ class DashboardSummary {
   final BusinessHealth health;
   final BestSeller? bestSeller;
 
-  double get grossProfit => salesTotal - costOfGoods;
-  double get netProfit => grossProfit - expensesTotal;
-  double get cashMovement => netProfit - withdrawalsTotal;
+  /// Keypad sales (typed amounts, no product) in the period. Their puhunan
+  /// is [typedSaleCostPercent] of this, an estimate, so the explanation says
+  /// "about" whenever it is above zero.
+  final double typedSalesTotal;
 
-  double get marginPercent =>
-      salesTotal <= 0 ? 0 : (netProfit / salesTotal) * 100;
+  /// Of every ₱100 typed on the keypad, the pesos counted as puhunan.
+  final int typedSaleCostPercent;
 
-  double get averageSaleValue => saleCount == 0 ? 0 : salesTotal / saleCount;
+  /// False while [typedSaleCostPercent] is Kitaza's suggestion and the owner
+  /// has not yet said whether it is about right.
+  final bool typedShareAnswered;
+
+  /// Products sold in the period with no cost price, so counted as all
+  /// profit until the owner adds one.
+  final List<String> uncostedProductIds;
+
+  /// Sales − puhunan of the items sold − running expenses. Stock bought is
+  /// not an expense here: it is counted as it sells, in [costOfGoods].
+  double get netProfit => salesTotal - costOfGoods - expensesTotal;
+
+  bool get costOfGoodsIsEstimate => typedSalesTotal > 0;
 
   bool get hasActivity => saleCount > 0 || expensesTotal > 0;
 

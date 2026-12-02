@@ -134,6 +134,36 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get commonSave;
 
+  /// No description provided for @recordEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get recordEdit;
+
+  /// No description provided for @recordDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get recordDelete;
+
+  /// No description provided for @recordDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this?'**
+  String get recordDeleteTitle;
+
+  /// No description provided for @recordDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It is taken out of your totals. You can record it again if this was a mistake.'**
+  String get recordDeleteMessage;
+
+  /// No description provided for @recordDeleteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get recordDeleteKeep;
+
   /// No description provided for @commonAmount.
   ///
   /// In en, this message translates to:
@@ -389,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryInventory.
   ///
   /// In en, this message translates to:
-  /// **'Stock / Puhunan'**
+  /// **'Stock (not counted in profit)'**
   String get categoryInventory;
 
   /// No description provided for @categoryUtilities.
@@ -668,36 +698,6 @@ abstract class AppLocalizations {
   /// **'Expenses'**
   String get dashboardExpenses;
 
-  /// No description provided for @dashboardCostOfGoods.
-  ///
-  /// In en, this message translates to:
-  /// **'Cost of goods {amount}'**
-  String dashboardCostOfGoods(Object amount);
-
-  /// No description provided for @dashboardProfit.
-  ///
-  /// In en, this message translates to:
-  /// **'Profit'**
-  String get dashboardProfit;
-
-  /// No description provided for @dashboardMarginOfSales.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% of sales'**
-  String dashboardMarginOfSales(Object percent);
-
-  /// No description provided for @dashboardCashKept.
-  ///
-  /// In en, this message translates to:
-  /// **'Cash kept'**
-  String get dashboardCashKept;
-
-  /// No description provided for @dashboardAfterWithdrawals.
-  ///
-  /// In en, this message translates to:
-  /// **'After your withdrawals'**
-  String get dashboardAfterWithdrawals;
-
   /// No description provided for @dashboardWithdrawalsTitle.
   ///
   /// In en, this message translates to:
@@ -715,6 +715,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record money you take for personal use'**
   String get dashboardWithdrawalsPrompt;
+
+  /// No description provided for @dashboardYouEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'You earned'**
+  String get dashboardYouEarned;
+
+  /// No description provided for @dashboardYouLost.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost'**
+  String get dashboardYouLost;
+
+  /// No description provided for @dashboardHowCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'How is this counted?'**
+  String get dashboardHowCounted;
+
+  /// No description provided for @countSold.
+  ///
+  /// In en, this message translates to:
+  /// **'You sold {sales}.'**
+  String countSold(Object sales);
+
+  /// No description provided for @countCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Those items cost you {cost}.'**
+  String countCost(Object cost);
+
+  /// No description provided for @countCostAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Those items cost you about {cost}.'**
+  String countCostAbout(Object cost);
+
+  /// No description provided for @countSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'You spent {expenses} on other things.'**
+  String countSpent(Object expenses);
+
+  /// No description provided for @countEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'So you earned {profit}.'**
+  String countEarned(Object profit);
+
+  /// No description provided for @countEarnedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'So you earned about {profit}.'**
+  String countEarnedAbout(Object profit);
+
+  /// No description provided for @countLost.
+  ///
+  /// In en, this message translates to:
+  /// **'So you lost {loss}.'**
+  String countLost(Object loss);
+
+  /// No description provided for @countLostAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'So you lost about {loss}.'**
+  String countLostAbout(Object loss);
+
+  /// No description provided for @countKeypadNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales typed on the keypad: we count ₱{percent} of every ₱100 as puhunan.'**
+  String countKeypadNote(int percent);
+
+  /// No description provided for @countStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock you buy is not an expense. Its puhunan is counted each time an item sells.'**
+  String get countStockNote;
+
+  /// No description provided for @countWithdrawalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The {amount} you took out for yourself is not an expense, so it is not taken from what you earned.'**
+  String countWithdrawalNote(Object amount);
+
+  /// No description provided for @countMissingCostNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item you sold has no puhunan yet, so all of its price is counted as earned.} other{{count} items you sold have no puhunan yet, so all of their price is counted as earned.}}'**
+  String countMissingCostNote(int count);
+
+  /// No description provided for @dashboardMissingCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add the puhunan to 1 item so we can count what you earned} other{Add the puhunan to {count} items so we can count what you earned}}'**
+  String dashboardMissingCost(int count);
+
+  /// No description provided for @dashboardMissingCostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items with no puhunan'**
+  String get dashboardMissingCostTitle;
+
+  /// No description provided for @dashboardMissingCostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an item to add what you paid for it.'**
+  String get dashboardMissingCostHint;
+
+  /// No description provided for @dashboardTypedShareQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'We guessed ₱{percent} of every ₱100 you type on the keypad is puhunan. Is that about right?'**
+  String dashboardTypedShareQuestion(int percent);
+
+  /// No description provided for @dashboardTypedShareYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get dashboardTypedShareYes;
+
+  /// No description provided for @dashboardTypedShareChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get dashboardTypedShareChange;
+
+  /// No description provided for @typedShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Puhunan of keypad sales'**
+  String get typedShareTitle;
+
+  /// No description provided for @typedShareQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'When you type a sale on the keypad, about how much of every ₱100 was puhunan?'**
+  String get typedShareQuestion;
+
+  /// No description provided for @typedShareSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'of every ₱100'**
+  String get typedShareSuffix;
+
+  /// No description provided for @typedShareInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 100'**
+  String get typedShareInvalid;
+
+  /// No description provided for @typedShareValue.
+  ///
+  /// In en, this message translates to:
+  /// **'₱{percent} of every ₱100'**
+  String typedShareValue(int percent);
+
+  /// No description provided for @typedShareGuess.
+  ///
+  /// In en, this message translates to:
+  /// **'₱{percent} of every ₱100 (our guess)'**
+  String typedShareGuess(int percent);
+
+  /// No description provided for @typedShareSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Your numbers now use ₱{percent} of every ₱100.'**
+  String typedShareSaved(int percent);
+
+  /// No description provided for @settingsCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting your money'**
+  String get settingsCounting;
 
   /// No description provided for @dashboardTopSeller.
   ///
@@ -827,19 +1001,19 @@ abstract class AppLocalizations {
   /// No description provided for @healthReasonHealthyMargin.
   ///
   /// In en, this message translates to:
-  /// **'Healthy margin: {percent}% of sales is profit.'**
+  /// **'Healthy: you keep about ₱{percent} of every ₱100 you sell.'**
   String healthReasonHealthyMargin(int percent);
 
   /// No description provided for @healthReasonThinMargin.
   ///
   /// In en, this message translates to:
-  /// **'Thin margin: only {percent}% of sales is profit.'**
+  /// **'Thin: you keep only about ₱{percent} of every ₱100 you sell.'**
   String healthReasonThinMargin(int percent);
 
   /// No description provided for @healthReasonVeryThinMargin.
   ///
   /// In en, this message translates to:
-  /// **'Very thin margin: {percent}% of sales is profit.'**
+  /// **'Very thin: you keep about ₱{percent} of every ₱100 you sell.'**
   String healthReasonVeryThinMargin(int percent);
 
   /// No description provided for @healthReasonProfitUp.
@@ -1034,6 +1208,54 @@ abstract class AppLocalizations {
   /// **'Out of stock'**
   String get saleOutOfStock;
 
+  /// No description provided for @saleStockNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: none left'**
+  String saleStockNone(Object name);
+
+  /// No description provided for @saleStockOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: only {quantity} left'**
+  String saleStockOnly(Object name, Object quantity);
+
+  /// No description provided for @saleStockAddFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock first?'**
+  String get saleStockAddFirst;
+
+  /// No description provided for @saleStockCountedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitaza is counting this item, so a sale cannot take more than you have.'**
+  String get saleStockCountedHint;
+
+  /// No description provided for @saleStockAskOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner to add stock.'**
+  String get saleStockAskOwner;
+
+  /// No description provided for @saleStockAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock'**
+  String get saleStockAdd;
+
+  /// No description provided for @saleStockNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get saleStockNotNow;
+
+  /// No description provided for @saleStockOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get saleStockOk;
+
   /// No description provided for @saleStockLeft.
   ///
   /// In en, this message translates to:
@@ -1087,6 +1309,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Expense recorded.'**
   String get expenseRecorded;
+
+  /// No description provided for @expenseEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change expense'**
+  String get expenseEditTitle;
+
+  /// No description provided for @expenseUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense updated.'**
+  String get expenseUpdated;
+
+  /// No description provided for @expenseDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted.'**
+  String get expenseDeleted;
 
   /// No description provided for @expenseSaveFailed.
   ///
@@ -1220,6 +1460,36 @@ abstract class AppLocalizations {
   /// **'{quantity} {unit}'**
   String productStockUnits(Object quantity, Object unit);
 
+  /// No description provided for @productTrackStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep count of stock'**
+  String get productTrackStock;
+
+  /// No description provided for @productTrackStockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitaza counts it, warns when it runs low, and stops a sale of more than you have.'**
+  String get productTrackStockOn;
+
+  /// No description provided for @productTrackStockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'For things you never count, like ice or load. Never blocked and never \"low\".'**
+  String get productTrackStockOff;
+
+  /// No description provided for @productNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock not counted'**
+  String get productNotCounted;
+
+  /// No description provided for @productRecount.
+  ///
+  /// In en, this message translates to:
+  /// **'0 left — please recount'**
+  String get productRecount;
+
   /// No description provided for @productWouldLose.
   ///
   /// In en, this message translates to:
@@ -1273,6 +1543,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdrawal recorded.'**
   String get withdrawalRecorded;
+
+  /// No description provided for @withdrawalEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change money taken out'**
+  String get withdrawalEditTitle;
+
+  /// No description provided for @withdrawalUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal updated.'**
+  String get withdrawalUpdated;
+
+  /// No description provided for @withdrawalDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal deleted.'**
+  String get withdrawalDeleted;
 
   /// No description provided for @withdrawalSheetTitle.
   ///
@@ -1961,8 +2249,8 @@ abstract class AppLocalizations {
   /// No description provided for @scanAdded.
   ///
   /// In en, this message translates to:
-  /// **'{name} added'**
-  String scanAdded(Object name);
+  /// **'{name} added · {count} in the cart'**
+  String scanAdded(Object name, Object count);
 
   /// No description provided for @scanUnknownTitle.
   ///
@@ -2654,6 +2942,17 @@ abstract class AppLocalizations {
   /// **'{name} recorded {amount} for {category}'**
   String activityExpenseRecorded(Object name, Object amount, Object category);
 
+  /// No description provided for @activityExpenseChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed an expense for {category} from {before} to {after}'**
+  String activityExpenseChanged(
+    Object name,
+    Object category,
+    Object before,
+    Object after,
+  );
+
   /// No description provided for @activityExpenseDeleted.
   ///
   /// In en, this message translates to:
@@ -2665,6 +2964,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} took out {amount} for personal use'**
   String activityWithdrawalRecorded(Object name, Object amount);
+
+  /// No description provided for @activityWithdrawalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed money taken out from {before} to {after}'**
+  String activityWithdrawalChanged(Object name, Object before, Object after);
 
   /// No description provided for @activityWithdrawalDeleted.
   ///
@@ -3593,7 +3898,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideMoneyGoingOutSummary.
   ///
   /// In en, this message translates to:
-  /// **'Buying stock, paying the bills, and the difference between the two kinds of money leaving.'**
+  /// **'Paying the bills, why stock is not an expense, and the difference between the two kinds of money leaving.'**
   String get guideMoneyGoingOutSummary;
 
   /// No description provided for @guideMoneyGoingOutStep1Title.
@@ -3611,13 +3916,13 @@ abstract class AppLocalizations {
   /// No description provided for @guideMoneyGoingOutStep2Title.
   ///
   /// In en, this message translates to:
-  /// **'Buying stock counts too'**
+  /// **'Don\'t record stock as an expense'**
   String get guideMoneyGoingOutStep2Title;
 
   /// No description provided for @guideMoneyGoingOutStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'The trip to the palengke, the delivery, the load you bought to resell. If money left the till, it belongs here.'**
+  /// **'Kitaza already counts your puhunan every time you sell. When you buy stock, open the product and change Stock on hand instead. For sales typed on the keypad, it counts the share you set in Settings.'**
   String get guideMoneyGoingOutStep2Body;
 
   /// No description provided for @guideMoneyGoingOutStep3Title.
@@ -3677,7 +3982,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideReadingYourNumbersStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'Sales is what came through the till. Profit is what is left after what the goods cost you. A busy day with thin prices can earn less than a quiet one.'**
+  /// **'Sales is what came through the till. \"You earned\" is what is left after what the goods cost you and your other expenses. Tap \"How is this counted?\" to see it worked out with your own numbers.'**
   String get guideReadingYourNumbersStep2Body;
 
   /// No description provided for @guideReadingYourNumbersStep3Title.

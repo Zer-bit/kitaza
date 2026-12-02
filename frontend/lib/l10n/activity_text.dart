@@ -25,6 +25,12 @@ extension ActivityText on AppLocalizations {
         money('amount'),
         category(),
       ),
+      ActivityAction.expenseChanged => activityExpenseChanged(
+        name,
+        category(),
+        money('previous_amount'),
+        money('amount'),
+      ),
       ActivityAction.expenseDeleted => activityExpenseDeleted(
         name,
         money('amount'),
@@ -32,6 +38,11 @@ extension ActivityText on AppLocalizations {
       ),
       ActivityAction.withdrawalRecorded => activityWithdrawalRecorded(
         name,
+        money('amount'),
+      ),
+      ActivityAction.withdrawalChanged => activityWithdrawalChanged(
+        name,
+        money('previous_amount'),
         money('amount'),
       ),
       ActivityAction.withdrawalDeleted => activityWithdrawalDeleted(

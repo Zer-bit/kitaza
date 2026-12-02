@@ -351,6 +351,7 @@ pub fn to_summary(store: &StoreRecord) -> StoreSummary {
         business_type: store.business_type.clone(),
         currency_code: store.currency_code.clone(),
         share_benchmarks: store.share_benchmarks,
+        typed_sale_cost_percent: store.typed_sale_cost_percent,
     }
 }
 

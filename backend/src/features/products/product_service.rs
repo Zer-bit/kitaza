@@ -55,6 +55,15 @@ impl ProductService {
     ) -> ApiResult<ProductView> {
         actor.require(Permission::ManageProducts)?;
 
+        // Trimmed before it is checked: "   " passes a length check and would
+        // then be stored as a product nobody can find or read on a receipt.
+        // Checked here rather than on the request so a sync batch refuses
+        // only this product, not everything else the phone sent with it.
+        let name = request.name.trim().to_owned();
+        if name.is_empty() {
+            return Err(ApiError::BadRequest("a product needs a name".into()));
+        }
+
         let product_id = request.id.unwrap_or_else(Uuid::new_v4);
         let before = self.repository.find(store_id, product_id).await?;
         let selling = money_from_f64(request.selling_price);
@@ -87,13 +96,14 @@ impl ProductService {
             .upsert(
                 store_id,
                 product_id,
-                request.name.trim(),
+                &name,
                 barcode,
                 request.unit_label.trim(),
                 cost,
                 selling,
                 quantity_from_f64(request.opening_stock),
                 quantity_from_f64(request.reorder_level),
+                request.track_stock,
             )
             .await?;
 

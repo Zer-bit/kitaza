@@ -137,7 +137,12 @@ void main() {
       final from = DateTime.now().subtract(const Duration(days: 1));
       final to = DateTime.now().add(const Duration(days: 1));
 
-      final totals = await dashboard.salesTotals(testStoreId, from, to);
+      final totals = await dashboard.salesTotals(
+        testStoreId,
+        from,
+        to,
+        typedSaleCostPercent: 80,
+      );
       final expenseTotal = await dashboard.expensesTotal(testStoreId, from, to);
 
       expect(totals.salesTotal, 100);
@@ -154,7 +159,12 @@ void main() {
       final from = DateTime.now().subtract(const Duration(days: 1));
       final to = DateTime.now().add(const Duration(days: 1));
 
-      final totals = await dashboard.salesTotals(testStoreId, from, to);
+      final totals = await dashboard.salesTotals(
+        testStoreId,
+        from,
+        to,
+        typedSaleCostPercent: 80,
+      );
       final taken = await dashboard.withdrawalsTotal(testStoreId, from, to);
 
       final profit = totals.salesTotal - totals.costTotal;
@@ -191,6 +201,7 @@ void main() {
         testStoreId,
         DateTime.now().subtract(const Duration(days: 1)),
         DateTime.now().add(const Duration(days: 1)),
+        typedSaleCostPercent: 80,
       );
 
       expect(totals.salesTotal, 40);

@@ -52,11 +52,14 @@ impl WithdrawalService {
             .map(str::trim)
             .filter(|value| !value.is_empty());
 
+        let withdrawal_id = request.id.unwrap_or_else(Uuid::new_v4);
+        let before = self.repository.find(store_id, withdrawal_id).await?;
+
         let (withdrawal, inserted) = self
             .repository
             .upsert(
                 store_id,
-                request.id.unwrap_or_else(Uuid::new_v4),
+                withdrawal_id,
                 money_from_f64(request.amount),
                 reason,
                 request.occurred_at.unwrap_or_else(Utc::now),
@@ -64,19 +67,21 @@ impl WithdrawalService {
             .await?
             .ok_or_else(foreign_id)?;
 
-        if inserted {
-            self.audit
-                .record(
-                    actor,
-                    AuditEntry::new(
-                        store_id,
-                        AuditAction::WithdrawalRecorded,
-                        withdrawal.id,
-                        json!({ "amount": withdrawal.amount }),
-                    )
-                    .at(withdrawal.occurred_at),
+        let entry = if inserted {
+            Some(
+                AuditEntry::new(
+                    store_id,
+                    AuditAction::WithdrawalRecorded,
+                    withdrawal.id,
+                    json!({ "amount": withdrawal.amount }),
                 )
-                .await;
+                .at(withdrawal.occurred_at),
+            )
+        } else {
+            describe_withdrawal_change(store_id, before.as_ref(), &withdrawal)
+        };
+        if let Some(entry) = entry {
+            self.audit.record(actor, entry).await;
         }
 
         self.cache.invalidate_store(store_id).await;
@@ -123,5 +128,58 @@ impl WithdrawalService {
 
         self.cache.invalidate_store(store_id).await;
         Ok(())
+    }
+}
+
+/// Logged only when the amount changed; a retried push logs nothing.
+pub(crate) fn describe_withdrawal_change(
+    store_id: Uuid,
+    before: Option<&WithdrawalView>,
+    after: &WithdrawalView,
+) -> Option<AuditEntry> {
+    let before = before?;
+    if before.amount == after.amount {
+        return None;
+    }
+    Some(AuditEntry::new(
+        store_id,
+        AuditAction::WithdrawalChanged,
+        after.id,
+        json!({ "amount": after.amount, "previous_amount": before.amount }),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::Utc;
+    use rust_decimal::Decimal;
+    use uuid::Uuid;
+
+    use super::*;
+
+    fn withdrawal(amount: i64) -> WithdrawalView {
+        WithdrawalView {
+            id: Uuid::nil(),
+            amount: Decimal::from(amount),
+            reason: None,
+            occurred_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn a_new_amount_is_logged_with_the_old_one() {
+        let entry =
+            describe_withdrawal_change(Uuid::nil(), Some(&withdrawal(150)), &withdrawal(500))
+                .expect("an edit");
+
+        assert_eq!(entry.action, AuditAction::WithdrawalChanged);
+        assert_eq!(entry.details["previous_amount"], json!(Decimal::from(150)));
+    }
+
+    #[test]
+    fn the_same_amount_again_logs_nothing() {
+        let same = withdrawal(150);
+        assert!(describe_withdrawal_change(Uuid::nil(), Some(&same), &same).is_none());
+        assert!(describe_withdrawal_change(Uuid::nil(), None, &same).is_none());
     }
 }

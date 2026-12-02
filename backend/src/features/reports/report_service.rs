@@ -30,10 +30,11 @@ impl ReportService {
         let days = query.days.clamp(1, MAX_TREND_DAYS);
         let end = Utc::now();
         let start = end - Duration::days(days);
+        let typed_share = self.dashboard.typed_sale_cost_percent(store_id).await?;
 
         let points = self
             .reports
-            .daily_series(store_id, start, end, query.utc_offset_minutes)
+            .daily_series(store_id, start, end, query.utc_offset_minutes, typed_share)
             .await?
             .into_iter()
             .map(|point| TrendPoint {
@@ -53,8 +54,15 @@ impl ReportService {
         query: ReportQuery,
     ) -> ApiResult<Vec<ProductPerformance>> {
         let range = self.resolve(&query);
+        let typed_share = self.dashboard.typed_sale_cost_percent(store_id).await?;
         self.reports
-            .product_performance(store_id, range.start, range.end, TOP_PRODUCT_LIMIT)
+            .product_performance(
+                store_id,
+                range.start,
+                range.end,
+                TOP_PRODUCT_LIMIT,
+                typed_share,
+            )
             .await
     }
 
@@ -85,11 +93,12 @@ impl ReportService {
     ) -> ApiResult<WeeklySummary> {
         let range = self.resolve(&query);
         let since = Utc::now() - Duration::days(INSIGHT_LOOKBACK_DAYS);
+        let typed_share = self.dashboard.typed_sale_cost_percent(store_id).await?;
 
         let (sales, expenses_total, withdrawals_total, top_products, expense_breakdown, samples) =
             tokio::try_join!(
                 self.dashboard
-                    .sales_totals(store_id, range.start, range.end),
+                    .sales_totals(store_id, range.start, range.end, typed_share),
                 self.dashboard
                     .expenses_total(store_id, range.start, range.end),
                 self.dashboard
@@ -98,7 +107,8 @@ impl ReportService {
                     store_id,
                     range.start,
                     range.end,
-                    TOP_PRODUCT_LIMIT
+                    TOP_PRODUCT_LIMIT,
+                    typed_share
                 ),
                 self.reports
                     .expense_breakdown(store_id, range.start, range.end),

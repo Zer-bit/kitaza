@@ -145,4 +145,7 @@ pub struct StoreSummary {
     pub currency_code: String,
     /// Whether this store's figures join the anonymous comparisons.
     pub share_benchmarks: bool,
+    /// Of every ₱100 typed on the keypad, how much the owner says was
+    /// puhunan. Null until they answer; the figures use a suggestion then.
+    pub typed_sale_cost_percent: Option<i16>,
 }

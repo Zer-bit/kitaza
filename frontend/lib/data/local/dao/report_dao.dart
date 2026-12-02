@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../../core/formatting/centavos.dart';
+import '../../analysis/typed_sale_cost.dart';
 import '../../models/expense_category.dart';
 import '../../models/report_models.dart';
 
@@ -11,42 +12,59 @@ class ReportDao {
 
   /// Buckets by local calendar day. SQLite's `localtime` modifier uses the
   /// device's timezone, which is exactly the day boundary the owner means.
+  ///
+  /// Costed as [TypedSaleCost] describes; stock bought is left out of the
+  /// expenses because it is counted as it sells.
   Future<List<DailyProfitPoint>> dailyTrend(
     String storeId,
     DateTime from,
-    DateTime to,
-  ) async {
+    DateTime to, {
+    required int typedSaleCostPercent,
+  }) async {
     final args = [
       storeId,
       from.toUtc().toIso8601String(),
       to.toUtc().toIso8601String(),
     ];
 
-    final saleRows = await _db.rawQuery('''
+    final saleRows = await _db.rawQuery(
+      '''
       SELECT date(occurred_at, 'localtime')  AS day,
              COALESCE(SUM(total_amount), 0)  AS sales_total,
-             COALESCE(SUM(cost_amount), 0)   AS cost_total
-      FROM sales
-      WHERE store_id = ? AND deleted_at IS NULL
-        AND occurred_at >= ? AND occurred_at < ?
+             COALESCE(SUM(cost), 0)          AS cost_total
+      FROM (
+        SELECT s.id, s.occurred_at, s.total_amount,
+               ${TypedSaleCost.saleCostSql} AS cost
+        FROM sales s
+        ${TypedSaleCost.costedLinesJoin}
+        WHERE s.store_id = ? AND s.deleted_at IS NULL
+          AND s.occurred_at >= ? AND s.occurred_at < ?
+        GROUP BY s.id
+      )
       GROUP BY day
-      ''', args);
+      ''',
+      [typedSaleCostPercent, ...args],
+    );
 
-    final expenseRows = await _db.rawQuery('''
+    final expenseRows = await _db.rawQuery(
+      '''
       SELECT date(occurred_at, 'localtime') AS day,
              COALESCE(SUM(amount), 0)       AS expenses_total
       FROM expenses
       WHERE store_id = ? AND deleted_at IS NULL
         AND occurred_at >= ? AND occurred_at < ?
+        AND category <> ?
       GROUP BY day
-      ''', args);
+      ''',
+      [...args, TypedSaleCost.stockCategory],
+    );
 
     final byDay = <String, List<double>>{};
     for (final row in saleRows) {
       final day = row['day'] as String;
       byDay[day] = [
         Centavos.toPesos((row['sales_total'] as num?)?.toInt() ?? 0),
-        Centavos.toPesos((row['cost_total'] as num?)?.toInt() ?? 0),
+        Centavos.toPesos((row['cost_total'] as num?)?.round() ?? 0),
         0,
       ];
     }
@@ -76,6 +94,7 @@ class ReportDao {
     String storeId,
     DateTime from,
     DateTime to, {
+    required int typedSaleCostPercent,
     int limit = 5,
   }) async {
     final rows = await _db.rawQuery(
@@ -83,9 +102,10 @@ class ReportDao {
       SELECT i.product_name                                   AS product_name,
              SUM(i.quantity)                                  AS quantity_sold,
              SUM(i.line_total)                                AS revenue,
-             SUM(i.line_total - (i.unit_cost * i.quantity))   AS profit
+             SUM(i.line_total - (${TypedSaleCost.lineCostSql})) AS profit
       FROM sale_items i
       JOIN sales s ON s.id = i.sale_id
+      LEFT JOIN products p ON p.id = i.product_id
       WHERE s.store_id = ? AND s.deleted_at IS NULL
         AND s.occurred_at >= ? AND s.occurred_at < ?
       GROUP BY i.product_name
@@ -93,6 +113,7 @@ class ReportDao {
       LIMIT ?
       ''',
       [
+        typedSaleCostPercent,
         storeId,
         from.toUtc().toIso8601String(),
         to.toUtc().toIso8601String(),
@@ -123,10 +144,16 @@ class ReportDao {
       FROM expenses
       WHERE store_id = ? AND deleted_at IS NULL
         AND occurred_at >= ? AND occurred_at < ?
+        AND category <> ?
       GROUP BY category
       ORDER BY total_amount DESC
       ''',
-      [storeId, from.toUtc().toIso8601String(), to.toUtc().toIso8601String()],
+      [
+        storeId,
+        from.toUtc().toIso8601String(),
+        to.toUtc().toIso8601String(),
+        TypedSaleCost.stockCategory,
+      ],
     );
 
     return rows

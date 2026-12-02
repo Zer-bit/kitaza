@@ -23,18 +23,21 @@ class CategoryPicker extends StatelessWidget {
       runSpacing: AppSpacing.sm,
       children: [
         for (final category in ExpenseCategory.values)
-          ChoiceChip(
-            avatar: Icon(
-              category.icon,
-              size: 18,
-              color: category == selected
-                  ? Theme.of(context).colorScheme.onPrimaryContainer
-                  : Theme.of(context).colorScheme.onSurfaceVariant,
+          // Stock is never an expense (it is counted as it sells), so it is
+          // offered only to keep an old Stock record as it was.
+          if (category != ExpenseCategory.inventory || category == selected)
+            ChoiceChip(
+              avatar: Icon(
+                category.icon,
+                size: 18,
+                color: category == selected
+                    ? Theme.of(context).colorScheme.onPrimaryContainer
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              label: Text(context.l10n.expenseCategory(category)),
+              selected: category == selected,
+              onSelected: (_) => onChanged(category),
             ),
-            label: Text(context.l10n.expenseCategory(category)),
-            selected: category == selected,
-            onSelected: (_) => onChanged(category),
-          ),
       ],
     );
   }

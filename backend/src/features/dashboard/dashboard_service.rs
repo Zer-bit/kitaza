@@ -19,6 +19,12 @@ impl DashboardService {
         Self { repository, cache }
     }
 
+    /// Drops cached summaries after something that changes every figure at
+    /// once, such as the store's keypad puhunan share.
+    pub async fn invalidate(&self, store_id: Uuid) {
+        self.cache.invalidate_store(store_id).await;
+    }
+
     pub async fn summary(
         &self,
         store_id: Uuid,
@@ -52,6 +58,7 @@ impl DashboardService {
         range: DateRange,
     ) -> ApiResult<DashboardSummary> {
         let previous = range.previous_window();
+        let typed_share = self.repository.typed_sale_cost_percent(store_id).await?;
 
         // Independent aggregates, so they run concurrently on the pool rather
         // than serially adding up latency on the dashboard's critical path.
@@ -65,7 +72,7 @@ impl DashboardService {
             previous_expenses,
         ) = tokio::try_join!(
             self.repository
-                .sales_totals(store_id, range.start, range.end),
+                .sales_totals(store_id, range.start, range.end, typed_share),
             self.repository
                 .expenses_total(store_id, range.start, range.end),
             self.repository
@@ -74,7 +81,7 @@ impl DashboardService {
                 .best_seller(store_id, range.start, range.end),
             self.repository.low_stock_count(store_id),
             self.repository
-                .sales_totals(store_id, previous.start, previous.end),
+                .sales_totals(store_id, previous.start, previous.end, typed_share),
             self.repository
                 .expenses_total(store_id, previous.start, previous.end),
         )?;

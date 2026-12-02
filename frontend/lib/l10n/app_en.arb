@@ -6,6 +6,11 @@
   "commonBack": "Back",
   "commonTryAgain": "Try again",
   "commonSave": "Save",
+  "recordEdit": "Edit",
+  "recordDelete": "Delete",
+  "recordDeleteTitle": "Delete this?",
+  "recordDeleteMessage": "It is taken out of your totals. You can record it again if this was a mistake.",
+  "recordDeleteKeep": "Keep it",
   "commonAmount": "Amount",
   "commonEnterAmount": "Enter an amount",
   "commonEmail": "Email",
@@ -65,7 +70,7 @@
   "paymentMaya": "Maya",
   "paymentBankTransfer": "Bank transfer",
   "paymentUtang": "Utang (credit)",
-  "categoryInventory": "Stock / Puhunan",
+  "categoryInventory": "Stock (not counted in profit)",
   "categoryUtilities": "Utilities",
   "categorySalary": "Salary",
   "categoryTransportation": "Transport",
@@ -119,21 +124,6 @@
     }
   },
   "dashboardExpenses": "Expenses",
-  "dashboardCostOfGoods": "Cost of goods {amount}",
-  "@dashboardCostOfGoods": {
-    "placeholders": {
-      "amount": {}
-    }
-  },
-  "dashboardProfit": "Profit",
-  "dashboardMarginOfSales": "{percent}% of sales",
-  "@dashboardMarginOfSales": {
-    "placeholders": {
-      "percent": {}
-    }
-  },
-  "dashboardCashKept": "Cash kept",
-  "dashboardAfterWithdrawals": "After your withdrawals",
   "dashboardWithdrawalsTitle": "Owner withdrawals",
   "dashboardWithdrawalsTaken": "You took out {amount} this period",
   "@dashboardWithdrawalsTaken": {
@@ -142,6 +132,129 @@
     }
   },
   "dashboardWithdrawalsPrompt": "Record money you take for personal use",
+  "dashboardYouEarned": "You earned",
+  "dashboardYouLost": "You lost",
+  "dashboardHowCounted": "How is this counted?",
+  "countSold": "You sold {sales}.",
+  "@countSold": {
+    "placeholders": {
+      "sales": {}
+    }
+  },
+  "countCost": "Those items cost you {cost}.",
+  "@countCost": {
+    "placeholders": {
+      "cost": {}
+    }
+  },
+  "countCostAbout": "Those items cost you about {cost}.",
+  "@countCostAbout": {
+    "placeholders": {
+      "cost": {}
+    }
+  },
+  "countSpent": "You spent {expenses} on other things.",
+  "@countSpent": {
+    "placeholders": {
+      "expenses": {}
+    }
+  },
+  "countEarned": "So you earned {profit}.",
+  "@countEarned": {
+    "placeholders": {
+      "profit": {}
+    }
+  },
+  "countEarnedAbout": "So you earned about {profit}.",
+  "@countEarnedAbout": {
+    "placeholders": {
+      "profit": {}
+    }
+  },
+  "countLost": "So you lost {loss}.",
+  "@countLost": {
+    "placeholders": {
+      "loss": {}
+    }
+  },
+  "countLostAbout": "So you lost about {loss}.",
+  "@countLostAbout": {
+    "placeholders": {
+      "loss": {}
+    }
+  },
+  "countKeypadNote": "Sales typed on the keypad: we count ₱{percent} of every ₱100 as puhunan.",
+  "@countKeypadNote": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "countStockNote": "Stock you buy is not an expense. Its puhunan is counted each time an item sells.",
+  "countWithdrawalNote": "The {amount} you took out for yourself is not an expense, so it is not taken from what you earned.",
+  "@countWithdrawalNote": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "countMissingCostNote": "{count, plural, =1{1 item you sold has no puhunan yet, so all of its price is counted as earned.} other{{count} items you sold have no puhunan yet, so all of their price is counted as earned.}}",
+  "@countMissingCostNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardMissingCost": "{count, plural, =1{Add the puhunan to 1 item so we can count what you earned} other{Add the puhunan to {count} items so we can count what you earned}}",
+  "@dashboardMissingCost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardMissingCostTitle": "Items with no puhunan",
+  "dashboardMissingCostHint": "Tap an item to add what you paid for it.",
+  "dashboardTypedShareQuestion": "We guessed ₱{percent} of every ₱100 you type on the keypad is puhunan. Is that about right?",
+  "@dashboardTypedShareQuestion": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTypedShareYes": "Yes",
+  "dashboardTypedShareChange": "Change",
+  "typedShareTitle": "Puhunan of keypad sales",
+  "typedShareQuestion": "When you type a sale on the keypad, about how much of every ₱100 was puhunan?",
+  "typedShareSuffix": "of every ₱100",
+  "typedShareInvalid": "Enter a number from 0 to 100",
+  "typedShareValue": "₱{percent} of every ₱100",
+  "@typedShareValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "typedShareGuess": "₱{percent} of every ₱100 (our guess)",
+  "@typedShareGuess": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "typedShareSaved": "Saved. Your numbers now use ₱{percent} of every ₱100.",
+  "@typedShareSaved": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsCounting": "Counting your money",
   "dashboardTopSeller": "Top seller",
   "dashboardSoldSummary": "{quantity} sold · {revenue}",
   "@dashboardSoldSummary": {
@@ -191,7 +304,7 @@
       "amount": {}
     }
   },
-  "healthReasonHealthyMargin": "Healthy margin: {percent}% of sales is profit.",
+  "healthReasonHealthyMargin": "Healthy: you keep about ₱{percent} of every ₱100 you sell.",
   "@healthReasonHealthyMargin": {
     "placeholders": {
       "percent": {
@@ -199,7 +312,7 @@
       }
     }
   },
-  "healthReasonThinMargin": "Thin margin: only {percent}% of sales is profit.",
+  "healthReasonThinMargin": "Thin: you keep only about ₱{percent} of every ₱100 you sell.",
   "@healthReasonThinMargin": {
     "placeholders": {
       "percent": {
@@ -207,7 +320,7 @@
       }
     }
   },
-  "healthReasonVeryThinMargin": "Very thin margin: {percent}% of sales is profit.",
+  "healthReasonVeryThinMargin": "Very thin: you keep about ₱{percent} of every ₱100 you sell.",
   "@healthReasonVeryThinMargin": {
     "placeholders": {
       "percent": {
@@ -291,6 +404,25 @@
   "salePickerEmptyTitle": "No products yet",
   "salePickerEmptyMessage": "You can still record the sale by typing the amount on the keypad.",
   "saleOutOfStock": "Out of stock",
+  "saleStockNone": "{name}: none left",
+  "@saleStockNone": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "saleStockOnly": "{name}: only {quantity} left",
+  "@saleStockOnly": {
+    "placeholders": {
+      "name": {},
+      "quantity": {}
+    }
+  },
+  "saleStockAddFirst": "Add stock first?",
+  "saleStockCountedHint": "Kitaza is counting this item, so a sale cannot take more than you have.",
+  "saleStockAskOwner": "Ask the owner to add stock.",
+  "saleStockAdd": "Add stock",
+  "saleStockNotNow": "Not now",
+  "saleStockOk": "OK",
   "saleStockLeft": "{quantity} {unit} left",
   "@saleStockLeft": {
     "placeholders": {
@@ -306,6 +438,9 @@
   "expenseNoteHint": "Meralco bill for October",
   "expenseSave": "Save expense",
   "expenseRecorded": "Expense recorded.",
+  "expenseEditTitle": "Change expense",
+  "expenseUpdated": "Expense updated.",
+  "expenseDeleted": "Expense deleted.",
   "expenseSaveFailed": "Could not save. Please try again.",
   "expenseHistoryEmptyTitle": "No expenses recorded",
   "expenseHistoryEmptyMessage": "Track what you spend on stock, load, transport and bills so your profit is real.",
@@ -339,6 +474,11 @@
       "unit": {}
     }
   },
+  "productTrackStock": "Keep count of stock",
+  "productTrackStockOn": "Kitaza counts it, warns when it runs low, and stops a sale of more than you have.",
+  "productTrackStockOff": "For things you never count, like ice or load. Never blocked and never \"low\".",
+  "productNotCounted": "Stock not counted",
+  "productRecount": "0 left — please recount",
   "productWouldLose": "You would lose {amount} per sale",
   "@productWouldLose": {
     "placeholders": {
@@ -359,6 +499,9 @@
   "withdrawalExplainer": "Money you take home is not a business expense. Recording it here keeps your profit honest and shows what is really left.",
   "withdrawalDefaultReason": "Personal withdrawal",
   "withdrawalRecorded": "Withdrawal recorded.",
+  "withdrawalEditTitle": "Change money taken out",
+  "withdrawalUpdated": "Withdrawal updated.",
+  "withdrawalDeleted": "Withdrawal deleted.",
   "withdrawalSheetTitle": "Money taken out",
   "withdrawalReason": "What for? (optional)",
   "withdrawalReasonHint": "Grocery, tuition, allowance",
@@ -599,10 +742,11 @@
   "scanHint": "Point the camera at the barcode",
   "scanLight": "Light",
   "scanDone": "Done",
-  "scanAdded": "{name} added",
+  "scanAdded": "{name} added · {count} in the cart",
   "@scanAdded": {
     "placeholders": {
-      "name": {}
+      "name": {},
+      "count": {}
     }
   },
   "scanUnknownTitle": "No product has this code yet",
@@ -841,6 +985,15 @@
       "category": {}
     }
   },
+  "activityExpenseChanged": "{name} changed an expense for {category} from {before} to {after}",
+  "@activityExpenseChanged": {
+    "placeholders": {
+      "name": {},
+      "category": {},
+      "before": {},
+      "after": {}
+    }
+  },
   "activityExpenseDeleted": "{name} deleted {amount} for {category}",
   "@activityExpenseDeleted": {
     "placeholders": {
@@ -854,6 +1007,14 @@
     "placeholders": {
       "name": {},
       "amount": {}
+    }
+  },
+  "activityWithdrawalChanged": "{name} changed money taken out from {before} to {after}",
+  "@activityWithdrawalChanged": {
+    "placeholders": {
+      "name": {},
+      "before": {},
+      "after": {}
     }
   },
   "activityWithdrawalDeleted": "{name} deleted a withdrawal of {amount}",
@@ -1241,14 +1402,39 @@
   "guideTitle": "How to use Kitaza",
   "guideIntro": "Eight short lessons. Read them in order the first time, then come back to any one of them whenever you need it.",
   "guideProgress": "{read, plural, =0{Not started} other{{read} of {total} read}}",
-  "@guideProgress": {"placeholders": {"read": {"type": "int"}, "total": {"type": "int"}}},
+  "@guideProgress": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "guideLessonProgress": "{count, plural, other{{count} steps}}",
-  "@guideLessonProgress": {"placeholders": {"count": {"type": "int"}}},
+  "@guideLessonProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "guideStepLabel": "Step {number}",
-  "@guideStepLabel": {"placeholders": {"number": {"type": "int"}}},
+  "@guideStepLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "guideOpenScreen": "Open it now",
   "guideNextLesson": "Next: {title}",
-  "@guideNextLesson": {"placeholders": {"title": {}}},
+  "@guideNextLesson": {
+    "placeholders": {
+      "title": {}
+    }
+  },
   "guideAllDone": "That is the whole guide.",
   "guideAllDoneBody": "Nothing here is a test. Come back to any lesson whenever you need it.",
   "guideBackToLessons": "Back to the lessons",
@@ -1292,11 +1478,11 @@
   "guideWhatYouSellStep5Title": "Scan instead of typing",
   "guideWhatYouSellStep5Body": "Scan a barcode once while adding the item, and from then on scanning it at the counter finds it instantly.",
   "guideMoneyGoingOutTitle": "Money going out",
-  "guideMoneyGoingOutSummary": "Buying stock, paying the bills, and the difference between the two kinds of money leaving.",
+  "guideMoneyGoingOutSummary": "Paying the bills, why stock is not an expense, and the difference between the two kinds of money leaving.",
   "guideMoneyGoingOutStep1Title": "Record what you spend",
   "guideMoneyGoingOutStep1Body": "Tap Expense and put in the amount. The reason is optional - do not let it slow you down at the counter.",
-  "guideMoneyGoingOutStep2Title": "Buying stock counts too",
-  "guideMoneyGoingOutStep2Body": "The trip to the palengke, the delivery, the load you bought to resell. If money left the till, it belongs here.",
+  "guideMoneyGoingOutStep2Title": "Don't record stock as an expense",
+  "guideMoneyGoingOutStep2Body": "Kitaza already counts your puhunan every time you sell. When you buy stock, open the product and change Stock on hand instead. For sales typed on the keypad, it counts the share you set in Settings.",
   "guideMoneyGoingOutStep3Title": "Money you take for yourself is different",
   "guideMoneyGoingOutStep3Body": "Use Withdrawals for that, not Expenses. Mixing them makes a shop that is doing fine look like it is losing money every week.",
   "guideMoneyGoingOutStep4Title": "Do it the same day",
@@ -1306,7 +1492,7 @@
   "guideReadingYourNumbersStep1Title": "Pick the period first",
   "guideReadingYourNumbersStep1Body": "Today, this week, this month. Every number on the screen is for the period you picked, so check it before you worry.",
   "guideReadingYourNumbersStep2Title": "Sales is not profit",
-  "guideReadingYourNumbersStep2Body": "Sales is what came through the till. Profit is what is left after what the goods cost you. A busy day with thin prices can earn less than a quiet one.",
+  "guideReadingYourNumbersStep2Body": "Sales is what came through the till. \"You earned\" is what is left after what the goods cost you and your other expenses. Tap \"How is this counted?\" to see it worked out with your own numbers.",
   "guideReadingYourNumbersStep3Title": "The coloured band",
   "guideReadingYourNumbersStep3Body": "Green means the week is going well, yellow means watch something, red means something needs your attention today. It always says why underneath.",
   "guideReadingYourNumbersStep4Title": "Tap a number to see where it came from",
@@ -1344,24 +1530,41 @@
   "legalOperator": "[Registered business name], [address], Philippines",
   "legalContact": "Questions about this document, or about your records: [privacy@kitaza.ph]. We answer within 15 working days, as the National Privacy Commission expects.",
   "legalVersion": "Version {version}",
-  "@legalVersion": {"placeholders": {"version": {}}},
+  "@legalVersion": {
+    "placeholders": {
+      "version": {}
+    }
+  },
   "legalPrivacyTitle": "Privacy notice",
   "legalTermsTitle": "Terms of use",
   "legalReadPrivacy": "Privacy notice",
   "legalReadTerms": "Terms of use",
   "legalAgreeTitle": "Before you start",
   "legalAgree": "I have read and agree to the {privacy} and the {terms}.",
-  "@legalAgree": {"placeholders": {"privacy": {}, "terms": {}}},
+  "@legalAgree": {
+    "placeholders": {
+      "privacy": {},
+      "terms": {}
+    }
+  },
   "legalAgreeRequired": "Please read and agree to both before continuing.",
   "legalAgreedOn": "Agreed {date}",
-  "@legalAgreedOn": {"placeholders": {"date": {}}},
+  "@legalAgreedOn": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "legalNeedsAgreement": "Please review and agree",
   "legalUpdatedTitle": "We have updated these",
   "legalUpdatedBody": "Please read what changed and agree again. Nothing on your phone is affected while you decide.",
   "legalAgreeButton": "I agree",
   "privacyWhoHeading": "Who holds your records",
   "privacyWhoBody": "Kitaza is run by {operator}. Under the Data Privacy Act of 2012 (Republic Act 10173) we are the personal information controller for the details you give us about yourself.\n\nOur Data Protection Officer can be reached at the address at the end of this notice.",
-  "@privacyWhoBody": {"placeholders": {"operator": {}}},
+  "@privacyWhoBody": {
+    "placeholders": {
+      "operator": {}
+    }
+  },
   "privacyOfflineHeading": "If you use Kitaza offline, we hold nothing",
   "privacyOfflineBody": "An offline store keeps everything on the phone. Your products, sales, expenses and takings never reach us, because there is nothing to send them to. We could not show them to anyone if we were asked.\n\nThis is not a setting we can change from our side. It is simply where the records are.",
   "privacyWhatHeading": "What we hold when you use the cloud",
@@ -1382,7 +1585,11 @@
   "privacyChangesBody": "When this notice changes in a way that matters, the app asks you to read it and agree again, and records the version you agreed to.\n\nUsing the app does not count as agreeing. We ask you plainly.",
   "termsWhatHeading": "What Kitaza is",
   "termsWhatBody": "Kitaza is a record book for a small shop. It records what you sell and spend, counts your stock, and works out figures from what you put in.\n\nThe agreement is between you and {operator}.",
-  "@termsWhatBody": {"placeholders": {"operator": {}}},
+  "@termsWhatBody": {
+    "placeholders": {
+      "operator": {}
+    }
+  },
   "termsNotHeading": "What Kitaza is not",
   "termsNotBody": "It is not an accountant, and it is not a BIR filing tool. Its figures are not a tax return and not a set of audited books.\n\nIts suggestions - what to reorder, what to charge - are arithmetic on your own records, shown with their working. They are something to weigh, not instructions. You know your shop; the app does not.\n\nIf you need advice about tax, permits or the law, ask someone qualified to give it.",
   "termsAccountHeading": "Your account",
@@ -1419,14 +1626,24 @@
   "privacyCloseScreenTitle": "Close my account",
   "privacyCloseExplain": "Your account, your stores and every sale, expense and product in them will be deleted from our servers.",
   "privacyCloseGrace": "Nothing is deleted for {days} days. Until then you can change your mind, and everything carries on as normal.",
-  "@privacyCloseGrace": {"placeholders": {"days": {"type": "int"}}},
+  "@privacyCloseGrace": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "privacyCloseKeeps": "What we keep: the amount and date of payments you made, with nothing about you attached. A business has to be able to account for money it was paid.",
   "privacyClosePhone": "The records on this phone are not touched. Take a copy first if you want to keep them.",
   "privacyCloseConfirmLabel": "Type the name of your store to confirm",
   "privacyCloseConfirmWrong": "That does not match the name of your store.",
   "privacyCloseSubmit": "Close my account",
   "privacyCloseScheduled": "Your account will be deleted on {date}.",
-  "@privacyCloseScheduled": {"placeholders": {"date": {}}},
+  "@privacyCloseScheduled": {
+    "placeholders": {
+      "date": {}
+    }
+  },
   "privacyCloseCancel": "Keep my account",
   "privacyCloseCancelled": "Your account is staying open.",
   "privacyCloseFailed": "Could not do that. Try again when you have signal.",

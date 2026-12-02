@@ -46,7 +46,10 @@ class ProductDao {
     }
 
     if (onlyLowStock) {
-      where.write(' AND reorder_level > 0 AND stock_quantity <= reorder_level');
+      where.write(
+        ' AND track_stock = 1 AND reorder_level > 0'
+        ' AND stock_quantity <= reorder_level',
+      );
     }
 
     final rows = await _db.query(
@@ -94,7 +97,8 @@ class ProductDao {
       '''
       SELECT COUNT(*) AS total FROM products
       WHERE store_id = ? AND deleted_at IS NULL AND is_active = 1
-        AND reorder_level > 0 AND stock_quantity <= reorder_level
+        AND track_stock = 1 AND reorder_level > 0
+        AND stock_quantity <= reorder_level
       ''',
       [storeId],
     );

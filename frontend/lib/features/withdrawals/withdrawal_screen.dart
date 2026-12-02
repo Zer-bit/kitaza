@@ -12,6 +12,7 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/feedback_messenger.dart';
 import '../../shared/widgets/money_text.dart';
 import '../../shared/widgets/page_body.dart';
+import '../../shared/widgets/record_actions_sheet.dart';
 import '../../shared/widgets/section_header.dart';
 import 'withdrawal_controller.dart';
 
@@ -106,6 +107,16 @@ class _WithdrawalRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+
+    Future<void> delete() async {
+      await ref.read(withdrawalRepositoryProvider).remove(withdrawal.id);
+      ref.read(dataRevisionProvider.notifier).localWrite();
+      if (context.mounted) {
+        FeedbackMessenger.success(context, l10n.withdrawalDeleted);
+      }
+    }
+
     return Dismissible(
       key: ValueKey(withdrawal.id),
       direction: DismissDirection.endToStart,
@@ -127,23 +138,37 @@ class _WithdrawalRow extends ConsumerWidget {
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.xs,
         ),
-        title: Text(withdrawal.reason ?? context.l10n.withdrawalDefaultReason),
-        subtitle: Text(context.l10n.relativeDay(withdrawal.occurredAt)),
+        title: Text(withdrawal.reason ?? l10n.withdrawalDefaultReason),
+        subtitle: Text(l10n.relativeDay(withdrawal.occurredAt)),
         trailing: MoneyText(withdrawal.amount, size: 17),
+        // Only the owner reaches this screen, so both actions are theirs.
+        onTap: () => RecordActionsSheet.show(
+          context,
+          title: withdrawal.reason ?? l10n.withdrawalDefaultReason,
+          subtitle: l10n.relativeDay(withdrawal.occurredAt),
+          amount: withdrawal.amount,
+          onEdit: () =>
+              _RecordWithdrawalSheet.show(context, editing: withdrawal),
+          onDelete: delete,
+        ),
       ),
     );
   }
 }
 
+/// Records money taken out, or changes a saved withdrawal when [editing] is
+/// given, keeping its id and its date.
 class _RecordWithdrawalSheet extends ConsumerStatefulWidget {
-  const _RecordWithdrawalSheet();
+  const _RecordWithdrawalSheet({this.editing});
 
-  static Future<void> show(BuildContext context) {
+  final OwnerWithdrawal? editing;
+
+  static Future<void> show(BuildContext context, {OwnerWithdrawal? editing}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => const _RecordWithdrawalSheet(),
+      builder: (_) => _RecordWithdrawalSheet(editing: editing),
     );
   }
 
@@ -160,6 +185,16 @@ class _RecordWithdrawalSheetState
   bool _saving = false;
 
   @override
+  void initState() {
+    super.initState();
+    final editing = widget.editing;
+    if (editing != null) {
+      _amount.text = AmountField.editable(editing.amount);
+      _reason.text = editing.reason ?? '';
+    }
+  }
+
+  @override
   void dispose() {
     _amount.dispose();
     _reason.dispose();
@@ -171,14 +206,25 @@ class _RecordWithdrawalSheetState
 
     setState(() => _saving = true);
 
+    final editing = widget.editing;
     await ref
         .read(withdrawalRepositoryProvider)
-        .record(amount: double.parse(_amount.text), reason: _reason.text);
+        .record(
+          id: editing?.id,
+          amount: double.parse(_amount.text),
+          reason: _reason.text,
+          occurredAt: editing?.occurredAt,
+        );
     ref.read(dataRevisionProvider.notifier).localWrite();
 
     if (!mounted) return;
     Navigator.pop(context);
-    FeedbackMessenger.success(context, context.l10n.withdrawalRecorded);
+    FeedbackMessenger.success(
+      context,
+      editing == null
+          ? context.l10n.withdrawalRecorded
+          : context.l10n.withdrawalUpdated,
+    );
   }
 
   @override
@@ -195,8 +241,12 @@ class _RecordWithdrawalSheetState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SectionHeader(title: context.l10n.withdrawalSheetTitle),
-            AmountField(controller: _amount, autofocus: true),
+            SectionHeader(
+              title: widget.editing == null
+                  ? context.l10n.withdrawalSheetTitle
+                  : context.l10n.withdrawalEditTitle,
+            ),
+            AmountField(controller: _amount, autofocus: widget.editing == null),
             AppSpacing.gapLg,
             TextFormField(
               controller: _reason,
@@ -209,7 +259,11 @@ class _RecordWithdrawalSheetState
             AppSpacing.gapXl,
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: Text(context.l10n.withdrawalSubmit),
+              child: Text(
+                widget.editing == null
+                    ? context.l10n.withdrawalSubmit
+                    : context.l10n.commonSave,
+              ),
             ),
             AppSpacing.gapMd,
           ],

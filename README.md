@@ -19,7 +19,7 @@ take about five seconds each.
 |---|---|
 | **Record a sale** | Tap an amount or pick products. Cash, GCash, Maya, bank transfer or utang. |
 | **Record an expense** | Nine categories covering what a small store actually spends on. |
-| **Profit** | Daily, weekly and monthly. Sales − cost of goods − expenses. |
+| **Profit** | Daily, weekly and monthly, shown as "You earned" with one plain sentence explaining it. Sales − puhunan of the items sold − running expenses. Stock bought is counted as it sells, never as an expense; keypad sales use a puhunan share the owner sets once. |
 | **Owner withdrawals** | Tracked separately from expenses, so profit stays honest. |
 | **Business health score** | Green / Yellow / Red, always with the reasons in words. |
 | **Inventory** | Stock in and out, automatic deduction on sale, low-stock warnings. |

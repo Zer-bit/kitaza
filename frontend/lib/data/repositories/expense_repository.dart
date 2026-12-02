@@ -33,14 +33,20 @@ class ExpenseRepository {
     );
   }
 
+  Future<Expense?> find(String expenseId) =>
+      ExpenseDao(_db).find(_storeId, expenseId);
+
+  /// Records a new expense, or changes one when [id] is given. A change
+  /// keeps the id, so it reaches the server as an update to the same record.
   Future<Expense> record({
+    String? id,
     required ExpenseCategory category,
     required double amount,
     String? description,
     DateTime? occurredAt,
   }) async {
     final expense = Expense(
-      id: _uuid.v4(),
+      id: id ?? _uuid.v4(),
       category: category,
       description: description?.trim().isEmpty ?? true
           ? null

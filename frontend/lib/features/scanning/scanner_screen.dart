@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../l10n/l10n.dart';
+import 'scan_gate.dart';
 
 /// Full-screen camera with a target frame, a torch for dim stores, and a line
 /// of feedback under the frame after each scan.
@@ -21,10 +22,6 @@ class ScannerScreen extends StatefulWidget {
 }
 
 class _ScannerScreenState extends State<ScannerScreen> {
-  /// The camera sees the same barcode many times a second while it is in
-  /// frame. The same code is ignored for this long so one pass is one item.
-  static const Duration _sameCodePause = Duration(milliseconds: 1500);
-
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.normal,
     formats: const [
@@ -38,8 +35,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
     ],
   );
 
-  String? _lastCode;
-  DateTime _lastAt = DateTime.fromMillisecondsSinceEpoch(0);
+  /// One pass in front of the camera is one item, however long it stays.
+  final ScanGate _gate = ScanGate();
   String? _feedback;
   bool _handling = false;
 
@@ -50,27 +47,36 @@ class _ScannerScreenState extends State<ScannerScreen> {
   }
 
   Future<void> _onDetect(BarcodeCapture capture) async {
-    final code = capture.barcodes
+    final codes = capture.barcodes
         .map((barcode) => barcode.rawValue)
         .whereType<String>()
-        .firstOrNull;
-    if (code == null || _handling) return;
+        .toList(growable: false);
+    if (codes.isEmpty) return;
 
-    final now = DateTime.now();
-    if (code == _lastCode && now.difference(_lastAt) < _sameCodePause) return;
-    _lastCode = code;
-    _lastAt = now;
+    if (_handling) {
+      _gate.stillInView(codes);
+      return;
+    }
+
+    final fresh = _gate.admit(codes);
+    if (fresh.isEmpty) return;
 
     await HapticFeedback.mediumImpact();
 
     if (widget.onCode == null) {
-      if (mounted) Navigator.of(context).pop(code);
+      if (mounted) Navigator.of(context).pop(fresh.first);
       return;
     }
 
     _handling = true;
-    final feedback = await widget.onCode!(code);
-    _handling = false;
+    String? feedback;
+    try {
+      for (final code in fresh) {
+        feedback = await widget.onCode!(code);
+      }
+    } finally {
+      _handling = false;
+    }
     if (mounted) setState(() => _feedback = feedback);
   }
 

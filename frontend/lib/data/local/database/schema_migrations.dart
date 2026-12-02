@@ -40,6 +40,30 @@ abstract final class SchemaMigrations {
       // same as the server's default, and Settings can turn it off.
       'ALTER TABLE stores ADD COLUMN share_benchmarks INTEGER NOT NULL DEFAULT 1',
     ],
+    5: [
+      // Of every ₱100 typed on the keypad, about how much was puhunan. Null
+      // until the owner answers; a suggestion from their products is used
+      // until then. Same column as the server's.
+      'ALTER TABLE stores ADD COLUMN typed_sale_cost_percent INTEGER',
+    ],
+    6: [
+      // Whether the shop counts this item's stock. Off is for what nobody
+      // counts (ice, load): never blocked at the counter, never "low".
+      // Existing items are on if they have stock or were ever stocked or
+      // counted, the same rule as the server's migration, so nothing sold
+      // today is suddenly blocked.
+      'ALTER TABLE products ADD COLUMN track_stock INTEGER NOT NULL DEFAULT 1',
+      '''
+      UPDATE products SET track_stock = 0
+      WHERE stock_quantity <= 0
+        AND NOT EXISTS (
+          SELECT 1 FROM stock_movements m
+          WHERE m.product_id = products.id
+            AND m.movement IN ('stock_in', 'adjustment')
+            AND m.deleted_at IS NULL
+        )
+      ''',
+    ],
   };
 
   static int get latestVersion => _steps.keys.fold(

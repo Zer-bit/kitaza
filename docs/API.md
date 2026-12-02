@@ -130,10 +130,17 @@ member the plan does not cover.
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/stores` | Owner only. `{ "name": "...", "business_type": "carinderia" }` |
-| PATCH | `/stores/{store_id}` | Owner only. `{ "name": "..." }` and/or `{ "share_benchmarks": false }`; either may be left out. |
+| PATCH | `/stores/{store_id}` | Owner only. Any of `{ "name": "..." }`, `{ "share_benchmarks": false }` and `{ "typed_sale_cost_percent": 75 }`; each may be left out. |
 
 An owner's stores are listed by `/auth/me`, each with its
-`share_benchmarks` setting.
+`share_benchmarks` and `typed_sale_cost_percent` settings.
+
+`typed_sale_cost_percent` is the owner's answer to *"of every ₱100 you type
+on the keypad, about how much was puhunan?"*: a whole number from 0 to 100
+(anything else is a 400). `null` means not answered yet, and the figures then
+use a suggestion: the middle cost-to-price share of the store's own products,
+to the nearest 5 and between 5 and 95, or 80 when no product has a cost price.
+Changing it re-counts past figures and clears the store's cached dashboard.
 
 ## Your data and privacy
 
@@ -243,8 +250,11 @@ entries. `filter=removals` keeps only voids and deletions.
 }
 ```
 
-Actions: `sale_recorded`, `sale_voided`, `expense_recorded`, `expense_deleted`,
-`withdrawal_recorded`, `withdrawal_deleted`, `product_added`,
+Actions: `sale_recorded`, `sale_voided`, `expense_recorded`,
+`expense_changed` (with `previous_amount`, written only when the amount or
+category changed), `expense_deleted`, `withdrawal_recorded`,
+`withdrawal_changed` (with `previous_amount`, only when the amount changed),
+`withdrawal_deleted`, `product_added`,
 `product_changed` (with `details.changes`), `product_removed`,
 `stock_received`, `stock_removed`, `stock_counted` (with `counted` and
 `change`), `stock_spoiled`, `staff_added`, `staff_changed`, `staff_removed`,
@@ -262,7 +272,7 @@ open to all staff with `cost_price` zeroed for those without it.
 | Method | Path | Notes |
 |---|---|---|
 | GET/POST | `/products` | `POST` upserts on a client-supplied `id`. |
-| GET | `/products/low-stock` | At or below the reorder level. |
+| GET | `/products/low-stock` | Counted items (`track_stock`) at or below the reorder level. |
 | GET/DELETE | `/products/{product_id}` | Delete is a soft delete. |
 | GET/POST | `/stock-movements` | `stock_in`, `stock_out`, `adjustment`, `spoilage`. Idempotent on `id`. |
 | GET | `/inventory/valuation` | Stock value at cost and at selling price. |
@@ -282,6 +292,28 @@ open to all staff with `cost_price` zeroed for those without it.
 | GET | `/sync/pull` | `?cursor=<opaque>` |
 
 `GET /expense-categories` (not store-scoped) returns the closed category list.
+
+### How the money figures are counted
+
+The dashboard, the reports and the benchmarks share one formula
+(`features/costing.rs`, mirrored on the phone in
+`lib/data/analysis/typed_sale_cost.dart`):
+
+- `cost_of_goods` is the puhunan of every sale line in the period, worked out
+  when the figures are read, never stored:
+  - a product line at the cost it was sold at, or at the product's **current**
+    cost price when the line says 0 (it was sold before a cost was set);
+  - a keypad line (no product) at `typed_sale_cost_percent` of its amount;
+  - a sale with no lines keeps the cost stored on it.
+- `expenses_total` leaves out the `inventory` (stock) category. Stock is
+  counted as it sells, in `cost_of_goods`; counting it again as an expense
+  was the Phase 11 double count. The category is still accepted, so older
+  phones sync, and still listed in expense history.
+- `net_profit` = `sales_total` − `cost_of_goods` − `expenses_total`. This is
+  what the app shows as "You earned".
+
+`gross_profit` and `cash_movement` are still sent, with the same meaning, so
+older phones keep working; the app no longer shows them.
 
 ### Why `utc_offset_minutes`
 
@@ -317,6 +349,14 @@ Rules the server applies:
   created offline in the same batch.
 - **Stock never travels on the product.** Devices send `opening_stock: 0` and
   move stock only through `stock_movements` and sales.
+- **`track_stock` says whether the shop counts the item.** Off: never blocked
+  at the counter, never "low", no reorder advice. Left out (a phone older than
+  Phase 11.4), an existing product keeps its value and a new one is counted
+  only if `opening_stock` is above zero.
+- **A synced sale is never refused for want of stock.** Two phones offline
+  can both sell the last one; the sale happened, so the count goes below zero
+  and the app asks the owner to recount. The phone is what stops a sale past
+  the shelf, at the counter.
 - **Sales and stock movements are replayed in `occurred_at` order**, however
   the device lists them. An `adjustment` carries a *counted total* (which may
   be zero), so order decides the outcome: sell 2, count 10, sell 1 must end

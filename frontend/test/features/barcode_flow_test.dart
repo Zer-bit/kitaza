@@ -79,7 +79,10 @@ void main() {
     await tester.tap(find.text('Scan'));
     await phone.settle(tester);
 
-    expect(scanner.feedback, ['Coke 290ml added', 'Coke 290ml added']);
+    expect(scanner.feedback, [
+      'Coke 290ml added · 1 in the cart',
+      'Coke 290ml added · 2 in the cart',
+    ]);
     expect(find.text('Save ₱40.00'), findsOneWidget);
 
     await tester.tap(find.text('Save ₱40.00'));
@@ -153,6 +156,54 @@ void main() {
     await phone.settle(tester);
 
     expect(find.text('Save ₱20.00'), findsOneWidget);
+  });
+
+  testWidgets('a barcode gun match keeps the picker open for the next scan', (
+    tester,
+  ) async {
+    final phone = await open(tester, _FakeScanner([]));
+    await phone.goTo(tester, RoutePaths.recordSale);
+    await tester.tap(find.text('Product'));
+    await phone.settle(tester);
+
+    await tester.enterText(find.byType(TextField).last, '4801981116072');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await phone.settle(tester);
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
+  group('the keyboard Done button closes the product picker', () {
+    Future<TestPhone> openPicker(WidgetTester tester) async {
+      final phone = await open(tester, _FakeScanner([]));
+      await phone.goTo(tester, RoutePaths.recordSale);
+      await tester.tap(find.text('Product'));
+      await phone.settle(tester);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      return phone;
+    }
+
+    testWidgets('after picking items', (tester) async {
+      final phone = await openPicker(tester);
+      await tester.tap(find.text('Coke 290ml'));
+      await phone.settle(tester);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await phone.settle(tester);
+
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Save ₱20.00'), findsOneWidget, reason: 'cart kept');
+    });
+
+    testWidgets('after searching by name', (tester) async {
+      final phone = await openPicker(tester);
+      await tester.enterText(find.byType(TextField).last, 'Coke');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await phone.settle(tester);
+
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(phone.isHome, isFalse, reason: 'still on the sale, not closed');
+    });
   });
 
   testWidgets('editing a price keeps the barcode and the unit', (tester) async {

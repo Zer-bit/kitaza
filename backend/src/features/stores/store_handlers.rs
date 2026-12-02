@@ -33,6 +33,11 @@ pub struct UpdateStoreRequest {
     /// Whether this store's figures join the anonymous comparisons.
     #[serde(default)]
     pub share_benchmarks: Option<bool>,
+
+    /// Of every ₱100 typed on the keypad, about how much was puhunan.
+    #[serde(default)]
+    #[validate(range(min = 0, max = 100, message = "must be between 0 and 100"))]
+    pub typed_sale_cost_percent: Option<i16>,
 }
 
 /// A second branch, or a carinderia next to the sari-sari store. Each store
@@ -46,7 +51,8 @@ pub async fn create_store(
 
     let store = sqlx::query_as::<_, StoreRecord>(
         "INSERT INTO stores (owner_id, name, business_type) VALUES ($1, $2, $3)
-         RETURNING id, name, business_type, currency_code, share_benchmarks",
+         RETURNING id, name, business_type, currency_code, share_benchmarks,
+                   typed_sale_cost_percent",
     )
     .bind(owner.owner_id)
     .bind(request.name.trim())
@@ -88,20 +94,27 @@ pub async fn update_store(
         "UPDATE stores s SET
              name = COALESCE($2, s.name),
              share_benchmarks = COALESCE($3, s.share_benchmarks),
+             typed_sale_cost_percent = COALESCE($4, s.typed_sale_cost_percent),
              updated_at = now()
          FROM stores before
          WHERE s.id = $1 AND before.id = s.id
          RETURNING before.name AS old_name, s.id, s.name, s.business_type, s.currency_code,
-                   s.share_benchmarks",
+                   s.share_benchmarks, s.typed_sale_cost_percent",
     )
     .bind(scope.store_id)
     .bind(request.name.as_deref().map(str::trim))
     .bind(request.share_benchmarks)
+    .bind(request.typed_sale_cost_percent)
     .fetch_optional(&state.pool)
     .await?
     .map(|row| (row.old_name, row.store));
 
     let (old_name, store) = renamed.ok_or(ApiError::NotFound("store"))?;
+
+    if request.typed_sale_cost_percent.is_some() {
+        // Every cost-of-goods figure for this store just changed.
+        state.dashboard_service.invalidate(store.id).await;
+    }
 
     if old_name != store.name {
         state

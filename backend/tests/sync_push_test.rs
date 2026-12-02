@@ -246,3 +246,32 @@ async fn two_devices_trading_offline_converge_on_one_stock_count(pool: PgPool) {
     assert_eq!(phone["sales"].as_array().unwrap().len(), 9);
     assert_eq!(phone["sales"], tablet["sales"]);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_product_named_only_spaces_is_refused_on_its_own(pool: PgPool) {
+    let app = TestApp::new(pool);
+    let owner = app.register("names@example.com").await;
+    let blank = Uuid::new_v4();
+    let padded = Uuid::new_v4();
+
+    let (applied, rejected) = app
+        .push_verdicts(
+            &owner,
+            json!({ "products": [product(blank, "   "), product(padded, "  Coke 1.5L  ")] }),
+        )
+        .await;
+
+    assert_eq!(rejected, vec![format!("product:{blank}")]);
+    assert_eq!(applied, vec![format!("product:{padded}")]);
+
+    let (status, saved) = app
+        .call(
+            Method::GET,
+            &format!("/stores/{}/products/{padded}", owner.store_id),
+            Some(&owner.token),
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(saved["name"], "Coke 1.5L");
+}

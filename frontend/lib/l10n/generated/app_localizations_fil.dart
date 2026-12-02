@@ -28,6 +28,22 @@ class AppLocalizationsFil extends AppLocalizations {
   String get commonSave => 'I-save';
 
   @override
+  String get recordEdit => 'Baguhin';
+
+  @override
+  String get recordDelete => 'Burahin';
+
+  @override
+  String get recordDeleteTitle => 'Burahin ito?';
+
+  @override
+  String get recordDeleteMessage =>
+      'Aalisin ito sa mga total mo. Puwede mo itong itala ulit kung nagkamali ka.';
+
+  @override
+  String get recordDeleteKeep => 'Huwag';
+
+  @override
   String get commonAmount => 'Halaga';
 
   @override
@@ -164,7 +180,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get paymentUtang => 'Utang';
 
   @override
-  String get categoryInventory => 'Paninda / Puhunan';
+  String get categoryInventory => 'Stock (hindi kasama sa kita)';
 
   @override
   String get categoryUtilities => 'Kuryente at tubig';
@@ -321,25 +337,6 @@ class AppLocalizationsFil extends AppLocalizations {
   String get dashboardExpenses => 'Gastos';
 
   @override
-  String dashboardCostOfGoods(Object amount) {
-    return 'Puhunan sa nabenta $amount';
-  }
-
-  @override
-  String get dashboardProfit => 'Kita';
-
-  @override
-  String dashboardMarginOfSales(Object percent) {
-    return '$percent% ng benta';
-  }
-
-  @override
-  String get dashboardCashKept => 'Natirang pera';
-
-  @override
-  String get dashboardAfterWithdrawals => 'Pagkatapos ng kinuha mo';
-
-  @override
   String get dashboardWithdrawalsTitle => 'Kinuha ng may-ari';
 
   @override
@@ -350,6 +347,140 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String get dashboardWithdrawalsPrompt =>
       'Itala ang perang kinukuha mo para sa sarili';
+
+  @override
+  String get dashboardYouEarned => 'Kinita mo';
+
+  @override
+  String get dashboardYouLost => 'Nalugi ka';
+
+  @override
+  String get dashboardHowCounted => 'Paano ito binilang?';
+
+  @override
+  String countSold(Object sales) {
+    return 'Nakabenta ka ng $sales.';
+  }
+
+  @override
+  String countCost(Object cost) {
+    return 'Ang puhunan ng mga iyon ay $cost.';
+  }
+
+  @override
+  String countCostAbout(Object cost) {
+    return 'Ang puhunan ng mga iyon ay mga $cost.';
+  }
+
+  @override
+  String countSpent(Object expenses) {
+    return 'Gumastos ka ng $expenses sa iba pang bagay.';
+  }
+
+  @override
+  String countEarned(Object profit) {
+    return 'Kaya kumita ka ng $profit.';
+  }
+
+  @override
+  String countEarnedAbout(Object profit) {
+    return 'Kaya kumita ka ng mga $profit.';
+  }
+
+  @override
+  String countLost(Object loss) {
+    return 'Kaya nalugi ka ng $loss.';
+  }
+
+  @override
+  String countLostAbout(Object loss) {
+    return 'Kaya nalugi ka ng mga $loss.';
+  }
+
+  @override
+  String countKeypadNote(int percent) {
+    return 'Sa mga benta na tina-type sa keypad: ₱$percent sa bawat ₱100 ang binibilang naming puhunan.';
+  }
+
+  @override
+  String get countStockNote =>
+      'Hindi gastos ang stock na binibili mo. Binibilang ang puhunan nito tuwing may nabebenta.';
+
+  @override
+  String countWithdrawalNote(Object amount) {
+    return 'Ang $amount na kinuha mo para sa sarili ay hindi gastos, kaya hindi ito ibinabawas sa kinita mo.';
+  }
+
+  @override
+  String countMissingCostNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count nabentang item ang wala pang puhunan, kaya buong presyo nila ang binibilang na kita.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardMissingCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ilagay ang puhunan ng $count item para mabilang namin ang kinita mo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardMissingCostTitle => 'Mga item na walang puhunan';
+
+  @override
+  String get dashboardMissingCostHint =>
+      'Pindutin ang item para ilagay kung magkano mo ito nabili.';
+
+  @override
+  String dashboardTypedShareQuestion(int percent) {
+    return 'Hinulaan namin na ₱$percent sa bawat ₱100 na tina-type mo sa keypad ay puhunan. Tama ba iyon?';
+  }
+
+  @override
+  String get dashboardTypedShareYes => 'Oo';
+
+  @override
+  String get dashboardTypedShareChange => 'Palitan';
+
+  @override
+  String get typedShareTitle => 'Puhunan ng benta sa keypad';
+
+  @override
+  String get typedShareQuestion =>
+      'Kapag nag-type ka ng benta sa keypad, mga magkano sa bawat ₱100 ang puhunan?';
+
+  @override
+  String get typedShareSuffix => 'sa bawat ₱100';
+
+  @override
+  String get typedShareInvalid => 'Maglagay ng numero mula 0 hanggang 100';
+
+  @override
+  String typedShareValue(int percent) {
+    return '₱$percent sa bawat ₱100';
+  }
+
+  @override
+  String typedShareGuess(int percent) {
+    return '₱$percent sa bawat ₱100 (hula namin)';
+  }
+
+  @override
+  String typedShareSaved(int percent) {
+    return 'Na-save. ₱$percent sa bawat ₱100 na ang gamit ng mga numero mo.';
+  }
+
+  @override
+  String get settingsCounting => 'Pagbilang ng pera mo';
 
   @override
   String get dashboardTopSeller => 'Pinakamabenta';
@@ -424,17 +555,17 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String healthReasonHealthyMargin(int percent) {
-    return 'Maganda ang tubo: $percent% ng benta ay kita.';
+    return 'Maganda: mga ₱$percent sa bawat ₱100 na benta ang kita mo.';
   }
 
   @override
   String healthReasonThinMargin(int percent) {
-    return 'Maliit ang tubo: $percent% lang ng benta ang kita.';
+    return 'Maliit: mga ₱$percent lang sa bawat ₱100 na benta ang kita mo.';
   }
 
   @override
   String healthReasonVeryThinMargin(int percent) {
-    return 'Napakaliit ng tubo: $percent% ng benta ang kita.';
+    return 'Napakaliit: mga ₱$percent sa bawat ₱100 na benta ang kita mo.';
   }
 
   @override
@@ -566,6 +697,35 @@ class AppLocalizationsFil extends AppLocalizations {
   String get saleOutOfStock => 'Ubos na';
 
   @override
+  String saleStockNone(Object name) {
+    return '$name: ubos na';
+  }
+
+  @override
+  String saleStockOnly(Object name, Object quantity) {
+    return '$name: $quantity na lang ang natitira';
+  }
+
+  @override
+  String get saleStockAddFirst => 'Magdagdag muna ng stock?';
+
+  @override
+  String get saleStockCountedHint =>
+      'Binibilang ng Kitaza ang item na ito, kaya hindi puwedeng magbenta nang higit sa meron ka.';
+
+  @override
+  String get saleStockAskOwner => 'Sabihan ang may-ari na magdagdag ng stock.';
+
+  @override
+  String get saleStockAdd => 'Magdagdag ng stock';
+
+  @override
+  String get saleStockNotNow => 'Mamaya na';
+
+  @override
+  String get saleStockOk => 'Sige';
+
+  @override
   String saleStockLeft(Object quantity, Object unit) {
     return '$quantity $unit na lang';
   }
@@ -593,6 +753,15 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get expenseRecorded => 'Naitala ang gastos.';
+
+  @override
+  String get expenseEditTitle => 'Baguhin ang gastos';
+
+  @override
+  String get expenseUpdated => 'Nabago ang gastos.';
+
+  @override
+  String get expenseDeleted => 'Nabura ang gastos.';
 
   @override
   String get expenseSaveFailed => 'Hindi ma-save. Subukan ulit.';
@@ -667,6 +836,23 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
+  String get productTrackStock => 'Bilangin ang stock';
+
+  @override
+  String get productTrackStockOn =>
+      'Binibilang ng Kitaza, nagbababala kapag paubos na, at hindi papayag na magbenta nang higit sa meron ka.';
+
+  @override
+  String get productTrackStockOff =>
+      'Para sa mga hindi mo binibilang, gaya ng yelo o load. Hindi kailanman haharangin o sasabihing paubos.';
+
+  @override
+  String get productNotCounted => 'Hindi binibilang ang stock';
+
+  @override
+  String get productRecount => '0 na — pakibilang ulit';
+
+  @override
   String productWouldLose(Object amount) {
     return 'Malulugi ka ng $amount bawat benta';
   }
@@ -698,6 +884,15 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get withdrawalRecorded => 'Naitala ang kinuhang pera.';
+
+  @override
+  String get withdrawalEditTitle => 'Baguhin ang perang kinuha';
+
+  @override
+  String get withdrawalUpdated => 'Nabago ang kinuhang pera.';
+
+  @override
+  String get withdrawalDeleted => 'Nabura ang kinuhang pera.';
 
   @override
   String get withdrawalSheetTitle => 'Perang kinuha';
@@ -1159,8 +1354,8 @@ class AppLocalizationsFil extends AppLocalizations {
   String get scanDone => 'Tapos na';
 
   @override
-  String scanAdded(Object name) {
-    return 'Naidagdag ang $name';
+  String scanAdded(Object name, Object count) {
+    return 'Naidagdag ang $name · $count sa cart';
   }
 
   @override
@@ -1600,6 +1795,16 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
+  String activityExpenseChanged(
+    Object name,
+    Object category,
+    Object before,
+    Object after,
+  ) {
+    return 'Binago ni $name ang gastos para sa $category mula $before naging $after';
+  }
+
+  @override
   String activityExpenseDeleted(Object name, Object amount, Object category) {
     return 'Binura ni $name ang $amount para sa $category';
   }
@@ -1607,6 +1812,11 @@ class AppLocalizationsFil extends AppLocalizations {
   @override
   String activityWithdrawalRecorded(Object name, Object amount) {
     return 'Kumuha si $name ng $amount para sa sarili';
+  }
+
+  @override
+  String activityWithdrawalChanged(Object name, Object before, Object after) {
+    return 'Binago ni $name ang perang kinuha mula $before naging $after';
   }
 
   @override
@@ -2255,7 +2465,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get guideMoneyGoingOutSummary =>
-      'Pagpuhunan, pagbayad ng bayarin, at ang pagkakaiba ng dalawang klaseng perang lumalabas.';
+      'Pagbayad ng bayarin, bakit hindi gastos ang stock, at ang pagkakaiba ng dalawang klaseng perang lumalabas.';
 
   @override
   String get guideMoneyGoingOutStep1Title => 'I-record ang ginastos mo';
@@ -2265,11 +2475,12 @@ class AppLocalizationsFil extends AppLocalizations {
       'Pindutin ang Gastos at ilagay ang halaga. Hindi kailangan ang dahilan - huwag mo nang hayaang makapagpabagal ito sa counter.';
 
   @override
-  String get guideMoneyGoingOutStep2Title => 'Gastos din ang pagpuhunan';
+  String get guideMoneyGoingOutStep2Title =>
+      'Huwag itala ang stock bilang gastos';
 
   @override
   String get guideMoneyGoingOutStep2Body =>
-      'Ang punta sa palengke, ang delivery, ang load na binili mong ibebenta ulit. Kung may perang lumabas sa kahon, dito ito kabilang.';
+      'Binibilang na ng Kitaza ang puhunan mo tuwing may nabebenta. Kapag bumili ka ng stock, buksan ang produkto at palitan ang Stock ngayon doon. Sa mga benta na tina-type sa keypad, ang bahaging itinakda mo sa Settings ang binibilang.';
 
   @override
   String get guideMoneyGoingOutStep3Title =>
@@ -2305,7 +2516,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get guideReadingYourNumbersStep2Body =>
-      'Ang benta ay ang dumaan sa kahon. Ang tubo ay ang natira matapos ang puhunan sa paninda. Ang maabalang araw na manipis ang presyo ay puwedeng mas maliit ang kita kaysa sa tahimik na araw.';
+      'Ang benta ay ang dumaan sa kahon. Ang \"Kinita mo\" ay ang natira matapos ang puhunan sa paninda at ang iba mong gastos. Pindutin ang \"Paano ito binilang?\" para makita ito gamit ang sarili mong numero.';
 
   @override
   String get guideReadingYourNumbersStep3Title => 'Ang may kulay na banda';

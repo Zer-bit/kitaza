@@ -20,6 +20,8 @@ abstract final class SyncRowMapper {
     'stock_quantity': readDouble(row['stock_quantity']),
     'reorder_level': readDouble(row['reorder_level']),
     'is_active': (row['is_active'] as bool? ?? true) ? 1 : 0,
+    // A server older than Phase 11.4 sends none: counted, as before.
+    'track_stock': (row['track_stock'] as bool? ?? true) ? 1 : 0,
     'updated_at': row['updated_at'],
     'deleted_at': row['deleted_at'],
   };

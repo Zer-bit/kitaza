@@ -68,6 +68,20 @@ impl ExpenseRepository {
         Ok(expense)
     }
 
+    /// The expense as it stands, to tell an edit from a retried push.
+    pub async fn find(&self, store_id: Uuid, expense_id: Uuid) -> ApiResult<Option<ExpenseView>> {
+        let expense = sqlx::query_as::<_, ExpenseView>(
+            "SELECT id, category, description, amount, occurred_at FROM expenses
+             WHERE store_id = $1 AND id = $2 AND deleted_at IS NULL",
+        )
+        .bind(store_id)
+        .bind(expense_id)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(expense)
+    }
+
     pub async fn list(
         &self,
         store_id: Uuid,

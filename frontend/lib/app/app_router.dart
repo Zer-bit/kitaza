@@ -134,7 +134,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RoutePaths.recordExpense,
-        builder: (context, state) => const RecordExpenseScreen(),
+        builder: (context, state) =>
+            RecordExpenseScreen(expenseId: state.uri.queryParameters['id']),
       ),
       GoRoute(
         path: RoutePaths.productEditor,

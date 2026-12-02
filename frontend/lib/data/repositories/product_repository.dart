@@ -49,7 +49,14 @@ class ProductRepository {
     required double reorderLevel,
     String unitLabel = 'pc',
     String? barcode,
+    bool? trackStock,
   }) async {
+    // The editor already asks for a name; this stops any other path, now or
+    // later, from storing a product nobody can find at the counter.
+    if (name.trim().isEmpty) {
+      throw ArgumentError.value(name, 'name', 'A product needs a name');
+    }
+
     final existing = id == null ? null : await _products.find(id);
     final now = DateTime.now().toUtc();
 
@@ -63,6 +70,10 @@ class ProductRepository {
       // The row keeps its current count; the ledger below moves it.
       stockQuantity: existing?.stockQuantity ?? 0,
       reorderLevel: reorderLevel,
+      // Left out, an item keeps its choice; a new one is counted only if it
+      // starts with stock, the same default as the server's, so a starter
+      // item nobody has counted is never blocked at the counter.
+      trackStock: trackStock ?? existing?.trackStock ?? stockQuantity > 0,
       updatedAt: now,
     );
 

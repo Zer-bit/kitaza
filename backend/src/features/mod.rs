@@ -3,6 +3,7 @@ pub mod audit;
 pub mod authentication;
 pub mod benchmarks;
 pub mod billing;
+pub mod costing;
 pub mod dashboard;
 pub mod devices;
 pub mod diagnostics;

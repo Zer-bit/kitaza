@@ -33,6 +33,26 @@ Future<String> _versionOnePhone(Directory folder) async {
     'payload': '{"id":"sale-1"}',
     'created_at': '2026-01-01T00:00:00Z',
   });
+  // Three items as an older phone holds them: one sold out after being
+  // stocked, one never counted, one on the shelf.
+  for (final (id, stock) in [('sold-out', 0), ('never', 0), ('shelf', 4)]) {
+    await db.insert('products', {
+      'id': id,
+      'store_id': 's',
+      'name': id,
+      'stock_quantity': stock,
+      'updated_at': '2026-01-01T00:00:00Z',
+    });
+  }
+  await db.insert('stock_movements', {
+    'id': 'delivery',
+    'store_id': 's',
+    'product_id': 'sold-out',
+    'movement': 'stock_in',
+    'quantity': 6,
+    'occurred_at': '2026-01-01T00:00:00Z',
+    'updated_at': '2026-01-01T00:00:00Z',
+  });
   await db.execute('PRAGMA user_version = 1');
   await db.close();
   return path;
@@ -86,6 +106,19 @@ void main() {
       await db.query('error_reports'),
       isEmpty,
       reason: 'the new table exists',
+    );
+  });
+
+  test('items start counted only if they were ever stocked', () async {
+    // Phase 11.4, the same rule as the server's migration: nothing sold
+    // today is suddenly blocked at the counter.
+    final db = await _openAsTheAppWould(await _versionOnePhone(folder));
+    addTearDown(db.close);
+
+    final rows = await db.query('products', orderBy: 'id');
+    expect(
+      {for (final row in rows) row['id']: row['track_stock']},
+      {'never': 0, 'shelf': 1, 'sold-out': 1},
     );
   });
 

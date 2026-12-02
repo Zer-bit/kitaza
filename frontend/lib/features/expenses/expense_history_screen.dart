@@ -11,8 +11,10 @@ import '../../data/repositories/expense_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/async_content.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/feedback_messenger.dart';
 import '../../shared/widgets/money_text.dart';
 import '../../shared/widgets/page_body.dart';
+import '../../shared/widgets/record_actions_sheet.dart';
 import '../authentication/auth_controller.dart';
 import '../dashboard/dashboard_controller.dart';
 import '../dashboard/widgets/period_selector.dart';
@@ -93,6 +95,18 @@ class _ExpenseRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mayDelete = ref.watch(canProvider(Permission.deleteRecords));
+    // The phone does not know who recorded an expense, and the server only
+    // lets staff change their own, so editing is the owner's.
+    final mayEdit = ref.watch(currentAccessProvider).isOwner;
+    final l10n = context.l10n;
+
+    Future<void> delete() async {
+      await ref.read(expenseRepositoryProvider).remove(expense.id);
+      ref.read(dataRevisionProvider.notifier).localWrite();
+      if (context.mounted) {
+        FeedbackMessenger.success(context, l10n.expenseDeleted);
+      }
+    }
 
     return Dismissible(
       key: ValueKey(expense.id),
@@ -135,6 +149,24 @@ class _ExpenseRow extends ConsumerWidget {
           ),
         ),
         trailing: MoneyText(expense.amount, size: 17),
+        onTap: () => RecordActionsSheet.show(
+          context,
+          title: expense.description ?? l10n.expenseCategory(expense.category),
+          subtitle: l10n.commonSeparator(
+            l10n.expenseCategory(expense.category),
+            l10n.relativeDay(expense.occurredAt),
+          ),
+          amount: expense.amount,
+          onEdit: mayEdit
+              ? () => context.push(
+                  Uri(
+                    path: RoutePaths.recordExpense,
+                    queryParameters: {'id': expense.id},
+                  ).toString(),
+                )
+              : null,
+          onDelete: mayDelete ? delete : null,
+        ),
       ),
     );
   }

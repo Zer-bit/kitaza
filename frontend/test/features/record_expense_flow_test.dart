@@ -36,15 +36,18 @@ void main() {
     expect(expense['description'], 'Meralco, September');
   });
 
-  testWidgets('stock purchases are the default category', (tester) async {
+  testWidgets('stock is not offered; Other is the default', (tester) async {
+    // Stock is counted as it sells, so recording it here would count it
+    // twice (Phase 11.1). Restock on the product is where it goes.
     final phone = await openExpenseScreen(tester);
+    expect(find.text('Stock (not counted in profit)'), findsNothing);
 
     await tester.enterText(find.byType(TextFormField).first, '500');
     await tester.ensureVisible(find.text('Save expense'));
     await tester.tap(find.text('Save expense'));
     await phone.settle(tester);
 
-    expect((await phone.db.query('expenses')).single['category'], 'inventory');
+    expect((await phone.db.query('expenses')).single['category'], 'other');
   });
 
   testWidgets('an expense without an amount is not saved', (tester) async {

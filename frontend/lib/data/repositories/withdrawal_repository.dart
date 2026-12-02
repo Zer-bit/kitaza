@@ -18,13 +18,16 @@ class WithdrawalRepository {
   Future<List<OwnerWithdrawal>> history({int limit = 50, int offset = 0}) =>
       WithdrawalDao(_db).recent(_storeId, limit: limit, offset: offset);
 
+  /// Records a new withdrawal, or changes one when [id] is given, keeping its
+  /// id so the server updates the same record.
   Future<OwnerWithdrawal> record({
+    String? id,
     required double amount,
     String? reason,
     DateTime? occurredAt,
   }) async {
     final withdrawal = OwnerWithdrawal(
-      id: _uuid.v4(),
+      id: id ?? _uuid.v4(),
       amount: amount,
       reason: reason?.trim().isEmpty ?? true ? null : reason!.trim(),
       occurredAt: occurredAt ?? DateTime.now().toUtc(),

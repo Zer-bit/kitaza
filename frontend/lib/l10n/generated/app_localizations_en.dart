@@ -28,6 +28,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSave => 'Save';
 
   @override
+  String get recordEdit => 'Edit';
+
+  @override
+  String get recordDelete => 'Delete';
+
+  @override
+  String get recordDeleteTitle => 'Delete this?';
+
+  @override
+  String get recordDeleteMessage =>
+      'It is taken out of your totals. You can record it again if this was a mistake.';
+
+  @override
+  String get recordDeleteKeep => 'Keep it';
+
+  @override
   String get commonAmount => 'Amount';
 
   @override
@@ -164,7 +180,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentUtang => 'Utang (credit)';
 
   @override
-  String get categoryInventory => 'Stock / Puhunan';
+  String get categoryInventory => 'Stock (not counted in profit)';
 
   @override
   String get categoryUtilities => 'Utilities';
@@ -320,25 +336,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardExpenses => 'Expenses';
 
   @override
-  String dashboardCostOfGoods(Object amount) {
-    return 'Cost of goods $amount';
-  }
-
-  @override
-  String get dashboardProfit => 'Profit';
-
-  @override
-  String dashboardMarginOfSales(Object percent) {
-    return '$percent% of sales';
-  }
-
-  @override
-  String get dashboardCashKept => 'Cash kept';
-
-  @override
-  String get dashboardAfterWithdrawals => 'After your withdrawals';
-
-  @override
   String get dashboardWithdrawalsTitle => 'Owner withdrawals';
 
   @override
@@ -349,6 +346,141 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dashboardWithdrawalsPrompt =>
       'Record money you take for personal use';
+
+  @override
+  String get dashboardYouEarned => 'You earned';
+
+  @override
+  String get dashboardYouLost => 'You lost';
+
+  @override
+  String get dashboardHowCounted => 'How is this counted?';
+
+  @override
+  String countSold(Object sales) {
+    return 'You sold $sales.';
+  }
+
+  @override
+  String countCost(Object cost) {
+    return 'Those items cost you $cost.';
+  }
+
+  @override
+  String countCostAbout(Object cost) {
+    return 'Those items cost you about $cost.';
+  }
+
+  @override
+  String countSpent(Object expenses) {
+    return 'You spent $expenses on other things.';
+  }
+
+  @override
+  String countEarned(Object profit) {
+    return 'So you earned $profit.';
+  }
+
+  @override
+  String countEarnedAbout(Object profit) {
+    return 'So you earned about $profit.';
+  }
+
+  @override
+  String countLost(Object loss) {
+    return 'So you lost $loss.';
+  }
+
+  @override
+  String countLostAbout(Object loss) {
+    return 'So you lost about $loss.';
+  }
+
+  @override
+  String countKeypadNote(int percent) {
+    return 'Sales typed on the keypad: we count ₱$percent of every ₱100 as puhunan.';
+  }
+
+  @override
+  String get countStockNote =>
+      'Stock you buy is not an expense. Its puhunan is counted each time an item sells.';
+
+  @override
+  String countWithdrawalNote(Object amount) {
+    return 'The $amount you took out for yourself is not an expense, so it is not taken from what you earned.';
+  }
+
+  @override
+  String countMissingCostNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items you sold have no puhunan yet, so all of their price is counted as earned.',
+      one: '1 item you sold has no puhunan yet, so all of its price is counted as earned.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardMissingCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add the puhunan to $count items so we can count what you earned',
+      one: 'Add the puhunan to 1 item so we can count what you earned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboardMissingCostTitle => 'Items with no puhunan';
+
+  @override
+  String get dashboardMissingCostHint =>
+      'Tap an item to add what you paid for it.';
+
+  @override
+  String dashboardTypedShareQuestion(int percent) {
+    return 'We guessed ₱$percent of every ₱100 you type on the keypad is puhunan. Is that about right?';
+  }
+
+  @override
+  String get dashboardTypedShareYes => 'Yes';
+
+  @override
+  String get dashboardTypedShareChange => 'Change';
+
+  @override
+  String get typedShareTitle => 'Puhunan of keypad sales';
+
+  @override
+  String get typedShareQuestion =>
+      'When you type a sale on the keypad, about how much of every ₱100 was puhunan?';
+
+  @override
+  String get typedShareSuffix => 'of every ₱100';
+
+  @override
+  String get typedShareInvalid => 'Enter a number from 0 to 100';
+
+  @override
+  String typedShareValue(int percent) {
+    return '₱$percent of every ₱100';
+  }
+
+  @override
+  String typedShareGuess(int percent) {
+    return '₱$percent of every ₱100 (our guess)';
+  }
+
+  @override
+  String typedShareSaved(int percent) {
+    return 'Saved. Your numbers now use ₱$percent of every ₱100.';
+  }
+
+  @override
+  String get settingsCounting => 'Counting your money';
 
   @override
   String get dashboardTopSeller => 'Top seller';
@@ -423,17 +555,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthReasonHealthyMargin(int percent) {
-    return 'Healthy margin: $percent% of sales is profit.';
+    return 'Healthy: you keep about ₱$percent of every ₱100 you sell.';
   }
 
   @override
   String healthReasonThinMargin(int percent) {
-    return 'Thin margin: only $percent% of sales is profit.';
+    return 'Thin: you keep only about ₱$percent of every ₱100 you sell.';
   }
 
   @override
   String healthReasonVeryThinMargin(int percent) {
-    return 'Very thin margin: $percent% of sales is profit.';
+    return 'Very thin: you keep about ₱$percent of every ₱100 you sell.';
   }
 
   @override
@@ -566,6 +698,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saleOutOfStock => 'Out of stock';
 
   @override
+  String saleStockNone(Object name) {
+    return '$name: none left';
+  }
+
+  @override
+  String saleStockOnly(Object name, Object quantity) {
+    return '$name: only $quantity left';
+  }
+
+  @override
+  String get saleStockAddFirst => 'Add stock first?';
+
+  @override
+  String get saleStockCountedHint =>
+      'Kitaza is counting this item, so a sale cannot take more than you have.';
+
+  @override
+  String get saleStockAskOwner => 'Ask the owner to add stock.';
+
+  @override
+  String get saleStockAdd => 'Add stock';
+
+  @override
+  String get saleStockNotNow => 'Not now';
+
+  @override
+  String get saleStockOk => 'OK';
+
+  @override
   String saleStockLeft(Object quantity, Object unit) {
     return '$quantity $unit left';
   }
@@ -593,6 +754,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expenseRecorded => 'Expense recorded.';
+
+  @override
+  String get expenseEditTitle => 'Change expense';
+
+  @override
+  String get expenseUpdated => 'Expense updated.';
+
+  @override
+  String get expenseDeleted => 'Expense deleted.';
 
   @override
   String get expenseSaveFailed => 'Could not save. Please try again.';
@@ -667,6 +837,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get productTrackStock => 'Keep count of stock';
+
+  @override
+  String get productTrackStockOn =>
+      'Kitaza counts it, warns when it runs low, and stops a sale of more than you have.';
+
+  @override
+  String get productTrackStockOff =>
+      'For things you never count, like ice or load. Never blocked and never \"low\".';
+
+  @override
+  String get productNotCounted => 'Stock not counted';
+
+  @override
+  String get productRecount => '0 left — please recount';
+
+  @override
   String productWouldLose(Object amount) {
     return 'You would lose $amount per sale';
   }
@@ -698,6 +885,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get withdrawalRecorded => 'Withdrawal recorded.';
+
+  @override
+  String get withdrawalEditTitle => 'Change money taken out';
+
+  @override
+  String get withdrawalUpdated => 'Withdrawal updated.';
+
+  @override
+  String get withdrawalDeleted => 'Withdrawal deleted.';
 
   @override
   String get withdrawalSheetTitle => 'Money taken out';
@@ -1167,8 +1363,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanDone => 'Done';
 
   @override
-  String scanAdded(Object name) {
-    return '$name added';
+  String scanAdded(Object name, Object count) {
+    return '$name added · $count in the cart';
   }
 
   @override
@@ -1609,6 +1805,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String activityExpenseChanged(
+    Object name,
+    Object category,
+    Object before,
+    Object after,
+  ) {
+    return '$name changed an expense for $category from $before to $after';
+  }
+
+  @override
   String activityExpenseDeleted(Object name, Object amount, Object category) {
     return '$name deleted $amount for $category';
   }
@@ -1616,6 +1822,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String activityWithdrawalRecorded(Object name, Object amount) {
     return '$name took out $amount for personal use';
+  }
+
+  @override
+  String activityWithdrawalChanged(Object name, Object before, Object after) {
+    return '$name changed money taken out from $before to $after';
   }
 
   @override
@@ -2265,7 +2476,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideMoneyGoingOutSummary =>
-      'Buying stock, paying the bills, and the difference between the two kinds of money leaving.';
+      'Paying the bills, why stock is not an expense, and the difference between the two kinds of money leaving.';
 
   @override
   String get guideMoneyGoingOutStep1Title => 'Record what you spend';
@@ -2275,11 +2486,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap Expense and put in the amount. The reason is optional - do not let it slow you down at the counter.';
 
   @override
-  String get guideMoneyGoingOutStep2Title => 'Buying stock counts too';
+  String get guideMoneyGoingOutStep2Title =>
+      'Don\'t record stock as an expense';
 
   @override
   String get guideMoneyGoingOutStep2Body =>
-      'The trip to the palengke, the delivery, the load you bought to resell. If money left the till, it belongs here.';
+      'Kitaza already counts your puhunan every time you sell. When you buy stock, open the product and change Stock on hand instead. For sales typed on the keypad, it counts the share you set in Settings.';
 
   @override
   String get guideMoneyGoingOutStep3Title =>
@@ -2315,7 +2527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideReadingYourNumbersStep2Body =>
-      'Sales is what came through the till. Profit is what is left after what the goods cost you. A busy day with thin prices can earn less than a quiet one.';
+      'Sales is what came through the till. \"You earned\" is what is left after what the goods cost you and your other expenses. Tap \"How is this counted?\" to see it worked out with your own numbers.';
 
   @override
   String get guideReadingYourNumbersStep3Title => 'The coloured band';

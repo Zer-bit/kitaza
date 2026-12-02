@@ -24,6 +24,12 @@ class AmountField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final String? Function(String?)? validator;
 
+  /// A saved amount as the field accepts it back: digits and a point, no
+  /// commas, and no ".00" on a whole number, so editing ₱1,000 shows 1000.
+  static String editable(double amount) => amount == amount.roundToDouble()
+      ? amount.toStringAsFixed(0)
+      : amount.toStringAsFixed(2);
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(

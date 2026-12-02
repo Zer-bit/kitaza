@@ -16,6 +16,8 @@ pub struct ProductView {
     pub selling_price: Money,
     pub stock_quantity: Quantity,
     pub reorder_level: Quantity,
+    /// Whether the shop counts this item. Off: never blocked, never "low".
+    pub track_stock: bool,
     pub is_active: bool,
     pub updated_at: DateTime<Utc>,
 }
@@ -57,6 +59,10 @@ pub struct SaveProductRequest {
     #[serde(default)]
     #[validate(range(min = 0.0, message = "cannot be negative"))]
     pub reorder_level: f64,
+
+    /// Left out by phones older than Phase 11.4; see `ProductRepository::upsert`.
+    #[serde(default)]
+    pub track_stock: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, Default)]

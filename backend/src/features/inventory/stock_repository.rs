@@ -160,7 +160,8 @@ impl StockRepository {
         let row = sqlx::query_as::<_, ValuationRow>(
             "SELECT COUNT(*) AS product_count,
                     COUNT(*) FILTER (
-                        WHERE reorder_level > 0 AND stock_quantity <= reorder_level
+                        WHERE track_stock AND reorder_level > 0
+                          AND stock_quantity <= reorder_level
                     ) AS low_stock_count,
                     COALESCE(SUM(stock_quantity * cost_price), 0)::numeric(14,2)
                         AS stock_value_at_cost,

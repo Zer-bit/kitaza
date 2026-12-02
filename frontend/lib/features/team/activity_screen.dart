@@ -199,8 +199,10 @@ class _EventTile extends StatelessWidget {
     ActivityAction.saleRecorded => Icons.point_of_sale_rounded,
     ActivityAction.saleVoided => Icons.cancel_outlined,
     ActivityAction.expenseRecorded => Icons.receipt_long_outlined,
+    ActivityAction.expenseChanged => Icons.edit_note_rounded,
     ActivityAction.expenseDeleted => Icons.delete_outline_rounded,
     ActivityAction.withdrawalRecorded ||
+    ActivityAction.withdrawalChanged ||
     ActivityAction.withdrawalDeleted => Icons.wallet_rounded,
     ActivityAction.productAdded ||
     ActivityAction.productChanged ||

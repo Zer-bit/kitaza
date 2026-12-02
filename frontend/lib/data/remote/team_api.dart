@@ -31,10 +31,15 @@ class TeamApi {
     String storeId, {
     String? name,
     bool? shareBenchmarks,
+    int? typedSaleCostPercent,
   }) async {
     final body = await _client.patch(
       ApiEndpoints.store(storeId),
-      body: {'name': ?name, 'share_benchmarks': ?shareBenchmarks},
+      body: {
+        'name': ?name,
+        'share_benchmarks': ?shareBenchmarks,
+        'typed_sale_cost_percent': ?typedSaleCostPercent,
+      },
     );
     return StoreProfile.fromJson(body);
   }

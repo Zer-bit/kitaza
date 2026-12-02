@@ -42,7 +42,14 @@ class ProductTile extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            context.l10n.productStockUnits(_stockLabel(), product.unitLabel),
+            switch (product) {
+              Product(trackStock: false) => context.l10n.productNotCounted,
+              Product(needsRecount: true) => context.l10n.productRecount,
+              _ => context.l10n.productStockUnits(
+                _stockLabel(),
+                product.unitLabel,
+              ),
+            },
             style: theme.textTheme.bodySmall?.copyWith(
               color: product.isLowOnStock ? theme.colorScheme.error : null,
               fontWeight: product.isLowOnStock ? FontWeight.w700 : null,

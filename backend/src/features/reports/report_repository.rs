@@ -1,6 +1,7 @@
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
+use crate::features::costing;
 use crate::infrastructure::database::PgPool;
 use crate::shared::ApiResult;
 
@@ -24,17 +25,29 @@ impl ReportRepository {
         from: DateTime<Utc>,
         to: DateTime<Utc>,
         utc_offset_minutes: i32,
+        typed_sale_cost_percent: i16,
     ) -> ApiResult<Vec<DailyPoint>> {
         let offset = format!("{utc_offset_minutes} minutes");
 
-        let points = sqlx::query_as::<_, DailyPoint>(
-            "WITH sale_days AS (
+        let query: &str = concat!(
+            "WITH costed AS (
+                 SELECT s.id, s.occurred_at, s.total_amount,
+                        ",
+            crate::sale_cost_sql!("s", "$5"),
+            " AS cost
+                 FROM sales s
+                 ",
+            crate::costed_lines_join!(),
+            "
+                 WHERE s.store_id = $1 AND s.deleted_at IS NULL
+                   AND s.occurred_at >= $2 AND s.occurred_at < $3
+                 GROUP BY s.id
+             ),
+             sale_days AS (
                  SELECT (occurred_at + $4::interval)::date AS day,
                         SUM(total_amount) AS sales_total,
-                        SUM(cost_amount)  AS cost_total
-                 FROM sales
-                 WHERE store_id = $1 AND deleted_at IS NULL
-                   AND occurred_at >= $2 AND occurred_at < $3
+                        SUM(cost)         AS cost_total
+                 FROM costed
                  GROUP BY 1
              ),
              expense_days AS (
@@ -43,6 +56,7 @@ impl ReportRepository {
                  FROM expenses
                  WHERE store_id = $1 AND deleted_at IS NULL
                    AND occurred_at >= $2 AND occurred_at < $3
+                   AND category <> $6
                  GROUP BY 1
              )
              SELECT COALESCE(s.day, e.day)                            AS day,
@@ -51,14 +65,17 @@ impl ReportRepository {
                     COALESCE(e.expenses_total, 0)::numeric(14,2)      AS expenses_total
              FROM sale_days s
              FULL OUTER JOIN expense_days e ON e.day = s.day
-             ORDER BY day",
-        )
-        .bind(store_id)
-        .bind(from)
-        .bind(to)
-        .bind(offset)
-        .fetch_all(&self.pool)
-        .await?;
+             ORDER BY day"
+        );
+        let points = sqlx::query_as::<_, DailyPoint>(query)
+            .bind(store_id)
+            .bind(from)
+            .bind(to)
+            .bind(offset)
+            .bind(typed_sale_cost_percent)
+            .bind(costing::STOCK_CATEGORY)
+            .fetch_all(&self.pool)
+            .await?;
 
         Ok(points)
     }
@@ -69,26 +86,32 @@ impl ReportRepository {
         from: DateTime<Utc>,
         to: DateTime<Utc>,
         limit: i64,
+        typed_sale_cost_percent: i16,
     ) -> ApiResult<Vec<ProductPerformance>> {
-        let rows = sqlx::query_as::<_, ProductPerformance>(
+        let query: &str = concat!(
             "SELECT i.product_name,
-                    SUM(i.quantity)::numeric(14,3)                            AS quantity_sold,
-                    SUM(i.line_total)::numeric(14,2)                          AS revenue,
-                    SUM(i.line_total - (i.unit_cost * i.quantity))::numeric(14,2) AS profit
+                    SUM(i.quantity)::numeric(14,3)                   AS quantity_sold,
+                    SUM(i.line_total)::numeric(14,2)                 AS revenue,
+                    SUM(i.line_total - (",
+            crate::line_cost_sql!("$5"),
+            "))::numeric(14,2) AS profit
              FROM sale_items i
              JOIN sales s ON s.id = i.sale_id
+             LEFT JOIN products p ON p.id = i.product_id
              WHERE s.store_id = $1 AND s.deleted_at IS NULL
                AND s.occurred_at >= $2 AND s.occurred_at < $3
              GROUP BY i.product_name
              ORDER BY profit DESC
-             LIMIT $4",
-        )
-        .bind(store_id)
-        .bind(from)
-        .bind(to)
-        .bind(limit)
-        .fetch_all(&self.pool)
-        .await?;
+             LIMIT $4"
+        );
+        let rows = sqlx::query_as::<_, ProductPerformance>(query)
+            .bind(store_id)
+            .bind(from)
+            .bind(to)
+            .bind(limit)
+            .bind(typed_sale_cost_percent)
+            .fetch_all(&self.pool)
+            .await?;
 
         Ok(rows)
     }
@@ -106,12 +129,14 @@ impl ReportRepository {
              FROM expenses
              WHERE store_id = $1 AND deleted_at IS NULL
                AND occurred_at >= $2 AND occurred_at < $3
+               AND category <> $4
              GROUP BY category
              ORDER BY total_amount DESC",
         )
         .bind(store_id)
         .bind(from)
         .bind(to)
+        .bind(costing::STOCK_CATEGORY)
         .fetch_all(&self.pool)
         .await?;
 

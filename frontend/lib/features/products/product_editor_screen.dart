@@ -46,6 +46,14 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
   String _unitLabel = 'pc';
   bool _saving = false;
 
+  /// The owner's "Keep count of stock" choice, or null while untouched on a
+  /// new item: it then follows the stock typed in, so an item added with no
+  /// count is never blocked at the counter.
+  bool? _trackChoice;
+
+  bool get _trackStock =>
+      _trackChoice ?? (double.tryParse(_stock.text) ?? 0) > 0;
+
   @override
   void dispose() {
     _name.dispose();
@@ -68,6 +76,7 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
     _price.text = product.sellingPrice.toStringAsFixed(2);
     _stock.text = QuantityFormatter.exact(product.stockQuantity);
     _reorder.text = QuantityFormatter.exact(product.reorderLevel);
+    _trackChoice = product.trackStock;
   }
 
   Future<void> _scanBarcode() async {
@@ -94,6 +103,7 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
             reorderLevel: double.tryParse(_reorder.text) ?? 0,
             unitLabel: _unitLabel,
             barcode: _barcode.text,
+            trackStock: _trackStock,
           );
 
       ref.read(dataRevisionProvider.notifier).localWrite();
@@ -198,22 +208,47 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
                     ),
                   ],
                   AppSpacing.gapLg,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _NumberInput(
-                          controller: _stock,
-                          label: context.l10n.productStock,
+                  ListenableBuilder(
+                    listenable: _stock,
+                    builder: (context, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _NumberInput(
+                                controller: _stock,
+                                label: context.l10n.productStock,
+                              ),
+                            ),
+                            // A reorder level means nothing for an item
+                            // nobody counts.
+                            if (_trackStock) ...[
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: _NumberInput(
+                                  controller: _reorder,
+                                  label: context.l10n.productReorder,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: _NumberInput(
-                          controller: _reorder,
-                          label: context.l10n.productReorder,
+                        AppSpacing.gapSm,
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: _trackStock,
+                          title: Text(context.l10n.productTrackStock),
+                          subtitle: Text(
+                            _trackStock
+                                ? context.l10n.productTrackStockOn
+                                : context.l10n.productTrackStockOff,
+                          ),
+                          onChanged: (value) =>
+                              setState(() => _trackChoice = value),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   AppSpacing.gapXl,
                   FilledButton(

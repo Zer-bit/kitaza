@@ -31,12 +31,12 @@ impl ProductRepository {
 
         let products = sqlx::query_as::<_, ProductView>(
             "SELECT id, name, barcode, unit_label, cost_price, selling_price,
-                    stock_quantity, reorder_level, is_active, updated_at FROM products
+                    stock_quantity, reorder_level, track_stock, is_active, updated_at FROM products
              WHERE store_id = $1
                AND deleted_at IS NULL
                AND ($2 OR is_active)
                AND ($3::text IS NULL OR name ILIKE $3 OR barcode ILIKE $3)
-               AND (NOT $4 OR (reorder_level > 0 AND stock_quantity <= reorder_level))
+               AND (NOT $4 OR (track_stock AND reorder_level > 0 AND stock_quantity <= reorder_level))
              ORDER BY name
              LIMIT $5 OFFSET $6",
         )
@@ -55,7 +55,7 @@ impl ProductRepository {
     pub async fn find(&self, store_id: Uuid, product_id: Uuid) -> ApiResult<Option<ProductView>> {
         let product = sqlx::query_as::<_, ProductView>(
             "SELECT id, name, barcode, unit_label, cost_price, selling_price,
-                    stock_quantity, reorder_level, is_active, updated_at FROM products
+                    stock_quantity, reorder_level, track_stock, is_active, updated_at FROM products
              WHERE store_id = $1 AND id = $2 AND deleted_at IS NULL",
         )
         .bind(store_id)
@@ -68,6 +68,9 @@ impl ProductRepository {
 
     /// Insert-or-update keyed on the client supplied id. Stock is only set on
     /// insert; afterwards it belongs to the inventory ledger.
+    ///
+    /// `track_stock` left out (a phone older than Phase 11.4) keeps the stored
+    /// choice, or for a new product counts stock only if it opens with some.
     #[allow(clippy::too_many_arguments)]
     pub async fn upsert(
         &self,
@@ -80,12 +83,13 @@ impl ProductRepository {
         selling_price: Money,
         opening_stock: Quantity,
         reorder_level: Quantity,
+        track_stock: Option<bool>,
     ) -> ApiResult<ProductView> {
         let product = sqlx::query_as::<_, ProductView>(
             "INSERT INTO products
                  (id, store_id, name, barcode, unit_label, cost_price,
-                  selling_price, stock_quantity, reorder_level)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+                  selling_price, stock_quantity, reorder_level, track_stock)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10, $8 > 0))
              ON CONFLICT (id) DO UPDATE SET
                  name          = EXCLUDED.name,
                  barcode       = EXCLUDED.barcode,
@@ -93,12 +97,13 @@ impl ProductRepository {
                  cost_price    = EXCLUDED.cost_price,
                  selling_price = EXCLUDED.selling_price,
                  reorder_level = EXCLUDED.reorder_level,
+                 track_stock   = COALESCE($10, products.track_stock),
                  is_active     = TRUE,
                  deleted_at    = NULL,
                  updated_at    = now()
              WHERE products.store_id = EXCLUDED.store_id
              RETURNING id, name, barcode, unit_label, cost_price, selling_price,
-                    stock_quantity, reorder_level, is_active, updated_at",
+                    stock_quantity, reorder_level, track_stock, is_active, updated_at",
         )
         .bind(product_id)
         .bind(store_id)
@@ -109,6 +114,7 @@ impl ProductRepository {
         .bind(selling_price)
         .bind(opening_stock)
         .bind(reorder_level)
+        .bind(track_stock)
         .fetch_optional(&self.pool)
         .await?;
 
@@ -134,9 +140,9 @@ impl ProductRepository {
     pub async fn list_low_stock(&self, store_id: Uuid) -> ApiResult<Vec<ProductView>> {
         let products = sqlx::query_as::<_, ProductView>(
             "SELECT id, name, barcode, unit_label, cost_price, selling_price,
-                    stock_quantity, reorder_level, is_active, updated_at FROM products
+                    stock_quantity, reorder_level, track_stock, is_active, updated_at FROM products
              WHERE store_id = $1 AND deleted_at IS NULL AND is_active
-               AND reorder_level > 0 AND stock_quantity <= reorder_level
+               AND track_stock AND reorder_level > 0 AND stock_quantity <= reorder_level
              ORDER BY (stock_quantity - reorder_level), name",
         )
         .bind(store_id)

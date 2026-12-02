@@ -54,6 +54,24 @@ impl WithdrawalRepository {
         Ok(withdrawal.map(|row| (row.withdrawal, row.inserted)))
     }
 
+    /// The withdrawal as it stands, to tell an edit from a retried push.
+    pub async fn find(
+        &self,
+        store_id: Uuid,
+        withdrawal_id: Uuid,
+    ) -> ApiResult<Option<WithdrawalView>> {
+        let withdrawal = sqlx::query_as::<_, WithdrawalView>(
+            "SELECT id, amount, reason, occurred_at FROM owner_withdrawals
+             WHERE store_id = $1 AND id = $2 AND deleted_at IS NULL",
+        )
+        .bind(store_id)
+        .bind(withdrawal_id)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(withdrawal)
+    }
+
     pub async fn list(&self, store_id: Uuid, page: PageRequest) -> ApiResult<Vec<WithdrawalView>> {
         let withdrawals = sqlx::query_as::<_, WithdrawalView>(
             "SELECT id, amount, reason, occurred_at FROM owner_withdrawals

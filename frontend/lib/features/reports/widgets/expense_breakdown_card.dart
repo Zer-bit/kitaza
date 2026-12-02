@@ -13,10 +13,6 @@ class ExpenseBreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final total = slices.fold<double>(
-      0,
-      (sum, slice) => sum + slice.totalAmount,
-    );
 
     return Card(
       child: Padding(
@@ -40,16 +36,6 @@ class ExpenseBreakdownCard extends StatelessWidget {
                         style: theme.textTheme.bodyLarge,
                       ),
                     ),
-                    Text(
-                      total == 0
-                          ? '0%'
-                          : context.l10n.commonPercent(
-                              ((slice.totalAmount / total) * 100)
-                                  .toStringAsFixed(0),
-                            ),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(width: AppSpacing.md),
                     SizedBox(
                       width: 96,
                       child: Text(

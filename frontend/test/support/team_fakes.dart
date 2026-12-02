@@ -171,6 +171,7 @@ class FakeTeamApi implements TeamApi {
     String storeId, {
     String? name,
     bool? shareBenchmarks,
+    int? typedSaleCostPercent,
   }) async {
     _maybeFail();
     updates.add((name: name, shareBenchmarks: shareBenchmarks));
@@ -178,6 +179,7 @@ class FakeTeamApi implements TeamApi {
       id: storeId,
       name: name ?? 'Test Store',
       shareBenchmarks: shareBenchmarks ?? true,
+      typedSaleCostPercent: typedSaleCostPercent,
     );
   }
 }

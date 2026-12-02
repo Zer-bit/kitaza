@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/route_paths.dart';
 import '../../core/formatting/peso_formatter.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/utils/responsive.dart';
 import '../../data/models/access_grant.dart';
 import '../../data/models/dashboard_summary.dart';
 import '../../data/repositories/data_revision.dart';
@@ -15,7 +14,6 @@ import '../../shared/widgets/async_content.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/page_body.dart';
 import '../../shared/widgets/section_header.dart';
-import '../../shared/widgets/stat_card.dart';
 import '../authentication/auth_controller.dart';
 import '../billing/widgets/plan_banner.dart';
 import '../settings/widgets/sync_indicator.dart';
@@ -23,6 +21,8 @@ import 'dashboard_controller.dart';
 import 'widgets/guide_prompt_card.dart';
 import 'widgets/health_banner.dart';
 import 'widgets/highlight_tiles.dart';
+import 'widgets/money_prompts.dart';
+import 'widgets/money_summary.dart';
 import 'widgets/period_selector.dart';
 import 'widgets/quick_action_bar.dart';
 import 'widgets/starter_prompt_card.dart';
@@ -160,7 +160,19 @@ class _DashboardBody extends ConsumerWidget {
                 AppSpacing.gapXl,
               ],
               SectionHeader(title: context.l10n.dashboardMoneyThisPeriod),
-              _StatGrid(summary: summary, seesProfit: seesProfit),
+              MoneySummary(summary: summary, seesProfit: seesProfit),
+              if (access.isOwner &&
+                  summary.costOfGoodsIsEstimate &&
+                  !summary.typedShareAnswered) ...[
+                AppSpacing.gapMd,
+                TypedShareQuestionCard(summary: summary),
+              ],
+              if (seesProfit &&
+                  access.can(Permission.manageProducts) &&
+                  summary.uncostedProductIds.isNotEmpty) ...[
+                AppSpacing.gapMd,
+                MissingCostCard(productIds: summary.uncostedProductIds),
+              ],
               AppSpacing.gapXl,
               if (!summary.hasActivity)
                 EmptyState(
@@ -187,83 +199,6 @@ class _DashboardBody extends ConsumerWidget {
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _StatGrid extends StatelessWidget {
-  const _StatGrid({required this.summary, required this.seesProfit});
-
-  final DashboardSummary summary;
-
-  /// Without it, only takings are shown: the other figures are worked out
-  /// from costs this phone was never sent.
-  final bool seesProfit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final sales = StatCard(
-      label: l10n.dashboardSales,
-      amount: summary.salesTotal,
-      icon: Icons.trending_up_rounded,
-      caption: l10n.dashboardSaleCount(summary.saleCount),
-    );
-    if (!seesProfit) return sales;
-
-    final cards = [
-      sales,
-      StatCard(
-        label: l10n.dashboardExpenses,
-        amount: summary.expensesTotal,
-        icon: Icons.trending_down_rounded,
-        caption: l10n.dashboardCostOfGoods(
-          PesoFormatter.format(summary.costOfGoods),
-        ),
-      ),
-      StatCard(
-        label: l10n.dashboardProfit,
-        amount: summary.netProfit,
-        icon: Icons.savings_outlined,
-        colorBySign: true,
-        caption: l10n.dashboardMarginOfSales(
-          summary.marginPercent.toStringAsFixed(0),
-        ),
-      ),
-      StatCard(
-        label: l10n.dashboardCashKept,
-        amount: summary.cashMovement,
-        icon: Icons.account_balance_wallet_outlined,
-        colorBySign: true,
-        caption: l10n.dashboardAfterWithdrawals,
-      ),
-    ];
-
-    // Rows that grow with their content rather than a fixed-ratio grid: at
-    // large text sizes a fixed ratio clipped the figures. Cards in a row
-    // share the tallest card's height so the grid still looks even.
-    final columns = context.statColumns;
-    return Column(
-      children: [
-        for (var start = 0; start < cards.length; start += columns) ...[
-          if (start > 0) AppSpacing.gapMd,
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var i = start; i < start + columns; i++) ...[
-                  if (i > start) AppSpacing.gapMd,
-                  Expanded(
-                    child: i < cards.length
-                        ? cards[i]
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
       ],
     );
   }

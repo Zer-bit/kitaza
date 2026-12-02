@@ -49,6 +49,16 @@ class ExpenseDao {
     return rows.map(Expense.fromRow).toList(growable: false);
   }
 
+  Future<Expense?> find(String storeId, String expenseId) async {
+    final rows = await _db.query(
+      'expenses',
+      where: 'store_id = ? AND id = ? AND deleted_at IS NULL',
+      whereArgs: [storeId, expenseId],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : Expense.fromRow(rows.first);
+  }
+
   Future<void> softDelete(String expenseId) {
     final now = DateTime.now().toUtc().toIso8601String();
     return _db.update(

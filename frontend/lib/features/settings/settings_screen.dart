@@ -21,6 +21,7 @@ import 'widgets/storage_status_card.dart';
 import 'widgets/stores_card.dart';
 import 'widgets/team_card.dart';
 import 'widgets/theme_mode_selector.dart';
+import 'widgets/typed_share_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -83,6 +84,9 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 AppSpacing.gapXl,
                 if (isOwner) ...[
+                  SectionHeader(title: l10n.settingsCounting),
+                  const TypedShareCard(),
+                  AppSpacing.gapXl,
                   SectionHeader(title: l10n.settingsTeam),
                   if (isCloud) ...[
                     const StoresCard(),

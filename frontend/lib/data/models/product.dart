@@ -12,6 +12,7 @@ class Product {
     this.barcode,
     this.unitLabel = 'pc',
     this.isActive = true,
+    this.trackStock = true,
   });
 
   final String id;
@@ -23,6 +24,10 @@ class Product {
   final double stockQuantity;
   final double reorderLevel;
   final bool isActive;
+
+  /// Whether the shop counts this item. Off: never blocked at the counter
+  /// and never "low", for things like ice or load that nobody counts.
+  final bool trackStock;
   final DateTime updatedAt;
 
   double get marginPerUnit => sellingPrice - costPrice;
@@ -30,9 +35,18 @@ class Product {
   double get marginPercent =>
       sellingPrice <= 0 ? 0 : (marginPerUnit / sellingPrice) * 100;
 
-  bool get isLowOnStock => reorderLevel > 0 && stockQuantity <= reorderLevel;
+  bool get isLowOnStock =>
+      trackStock && reorderLevel > 0 && stockQuantity <= reorderLevel;
 
-  bool get isOutOfStock => stockQuantity <= 0;
+  bool get isOutOfStock => trackStock && stockQuantity <= 0;
+
+  /// Sold past zero, which only happens when two phones sold the last one
+  /// while offline. The count is wrong, not the sales.
+  bool get needsRecount => trackStock && stockQuantity < 0;
+
+  /// How many more a sale may take, or null when the item is not counted.
+  double? get sellableQuantity =>
+      trackStock ? (stockQuantity < 0 ? 0 : stockQuantity) : null;
 
   Product copyWith({double? stockQuantity}) => Product(
     id: id,
@@ -44,6 +58,7 @@ class Product {
     stockQuantity: stockQuantity ?? this.stockQuantity,
     reorderLevel: reorderLevel,
     isActive: isActive,
+    trackStock: trackStock,
     updatedAt: updatedAt,
   );
 
@@ -57,6 +72,7 @@ class Product {
     'stock_quantity': stockQuantity,
     'reorder_level': reorderLevel,
     'is_active': isActive ? 1 : 0,
+    'track_stock': trackStock ? 1 : 0,
     'updated_at': updatedAt.toUtc().toIso8601String(),
   };
 
@@ -70,6 +86,7 @@ class Product {
     stockQuantity: readDouble(row['stock_quantity']),
     reorderLevel: readDouble(row['reorder_level']),
     isActive: (row['is_active'] as int? ?? 1) == 1,
+    trackStock: (row['track_stock'] as int? ?? 1) == 1,
     updatedAt: readDate(row['updated_at']),
   );
 
@@ -87,6 +104,7 @@ class Product {
     'selling_price': sellingPrice,
     'opening_stock': 0,
     'reorder_level': reorderLevel,
+    'track_stock': trackStock,
   };
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -99,6 +117,7 @@ class Product {
     stockQuantity: readDouble(json['stock_quantity']),
     reorderLevel: readDouble(json['reorder_level']),
     isActive: json['is_active'] as bool? ?? true,
+    trackStock: json['track_stock'] as bool? ?? true,
     updatedAt: readDate(json['updated_at']),
   );
 }

@@ -158,6 +158,8 @@ void countMessagesShowTheirNumber() {
       'restockDays': l10n.restockDays,
       'benchmarkFrom': l10n.benchmarkFrom,
       'guideLessonProgress': l10n.guideLessonProgress,
+      'dashboardMissingCost': l10n.dashboardMissingCost,
+      'countMissingCostNote': l10n.countMissingCostNote,
       'guideProgress': (count) => l10n.guideProgress(count, count),
       'backupConfirmSummary': (count) =>
           l10n.backupConfirmSummary('Store', count, count),

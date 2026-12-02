@@ -36,6 +36,8 @@ void main() {
     sellingPrice: price,
     stockQuantity: stock,
     reorderLevel: reorder,
+    // Every item here is one the shop counts, even one that starts empty.
+    trackStock: true,
   );
 
   /// Sells [quantity] of [product] on the day [back] days before today.

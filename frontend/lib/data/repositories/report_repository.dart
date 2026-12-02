@@ -1,15 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../analysis/expense_anomaly_detector.dart';
+import '../local/dao/costing_dao.dart';
 import '../local/dao/report_dao.dart';
 import '../models/report_models.dart';
 import '../models/report_period.dart';
 import 'store_scope.dart';
 
 class ReportRepository {
-  const ReportRepository({required this._reports, required this._storeId});
+  const ReportRepository({
+    required this._reports,
+    required this._costing,
+    required this._storeId,
+  });
 
   final ReportDao _reports;
+  final CostingDao _costing;
   final String _storeId;
 
   static const int _trendDays = 14;
@@ -23,9 +29,16 @@ class ReportRepository {
       const Duration(days: _anomalyLookbackDays),
     );
 
+    final percent = (await _costing.typedSaleCostPercent(_storeId)).percent;
+
     final results = await Future.wait([
-      _reports.dailyTrend(_storeId, trendStart, now),
-      _reports.topProducts(_storeId, start, now),
+      _reports.dailyTrend(
+        _storeId,
+        trendStart,
+        now,
+        typedSaleCostPercent: percent,
+      ),
+      _reports.topProducts(_storeId, start, now, typedSaleCostPercent: percent),
       _reports.expenseBreakdown(_storeId, start, now),
       _reports.expenseSamples(_storeId, anomalyStart),
     ]);
@@ -42,8 +55,10 @@ class ReportRepository {
 }
 
 final reportRepositoryProvider = Provider<ReportRepository>((ref) {
+  final db = ref.watch(databaseProvider);
   return ReportRepository(
-    reports: ReportDao(ref.watch(databaseProvider)),
+    reports: ReportDao(db),
+    costing: CostingDao(db),
     storeId: ref.watch(activeStoreIdProvider),
   );
 });
