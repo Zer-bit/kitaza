@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +58,57 @@ void main() {
       isEmpty,
       reason: 'keep the keystore outside the repository',
     );
+  });
+
+  test('no Windows program ships inside the Android app', () {
+    // Pulled in by the printer plugin's Windows dependency. Harmless, but an
+    // Android app carrying a .exe is what Play Protect flags as malware.
+    expect(gradle, contains('include("**/BLEServer.exe")'));
+    expect(
+      gradle,
+      isNot(contains('withType<Copy>')),
+      reason:
+          'Flutter 3.50 made copyFlutterAssets a custom task; a Copy type '
+          'filter matches nothing and lets the .exe through',
+    );
+  });
+
+  test('a built release APK carries no Windows program', () {
+    final apks = [
+      for (final dir in ['build/app/outputs/flutter-apk'])
+        if (Directory(dir).existsSync())
+          ...Directory(dir)
+              .listSync()
+              .whereType<File>()
+              .where((f) => RegExp(r'release\.apk$').hasMatch(f.path)),
+    ];
+    if (apks.isEmpty) {
+      markTestSkipped('no release APK built; run after flutter build apk');
+      return;
+    }
+    for (final apk in apks) {
+      // Zip entry names are stored uncompressed, so the bytes show them.
+      final carriesExe = latin1
+          .decode(apk.readAsBytesSync())
+          .contains('BLEServer.exe');
+      expect(carriesExe, isFalse, reason: '${apk.path} carries BLEServer.exe');
+    }
+  });
+
+  test('the Android Gradle Plugin meets the Flutter SDK floor', () {
+    // Flutter 3.50 refuses to build with anything older than AGP 9.1.1; the
+    // release then fails 30 seconds in with no APK.
+    final settings = File('android/settings.gradle.kts').readAsStringSync();
+    final agp = RegExp(
+      r'id\("com\.android\.application"\) version "(\d+)\.(\d+)\.(\d+)"',
+    ).firstMatch(settings);
+
+    expect(agp, isNotNull, reason: 'AGP pinned in settings.gradle.kts');
+    final parts = [for (var i = 1; i <= 3; i++) int.parse(agp!.group(i)!)];
+    final atLeast =
+        parts[0] > 9 ||
+        parts[0] == 9 && (parts[1] > 1 || parts[1] == 1 && parts[2] >= 1);
+    expect(atLeast, isTrue, reason: 'found ${parts.join('.')}, need 9.1.1+');
   });
 
   test('the app describes itself, for the store listing and pub', () {

@@ -278,5 +278,13 @@ aapt2 dump badging app-arm64-v8a-release.apk | head -2
 The certificate fingerprint must match the one used for every previous
 release, and the label must read `Kitaza`.
 
+No Windows program may be inside it (the printer plugin's `win_ble` brings
+`BLEServer.exe`, which Play Protect treats as a malware sign). This must print
+`0`, and `flutter test test/release` checks every built release APK for it:
+
+```bash
+unzip -l app-arm64-v8a-release.apk | grep -c '\.exe$'
+```
+
 The app needs Android 7.0 (API 24) or newer — Flutter's own floor, and the
 camera scanner's. Anything older cannot run it.

@@ -495,6 +495,8 @@ that reaches them is the build that was tested.
 | One 88 MB APK carrying three processors | A third of it downloaded over mobile data for nothing | Building it |
 | `CupertinoIcons` font referenced but not bundled | A missing glyph, and a warning on every build | Build output |
 | `description: "A new Flutter project."` | The template default, headed for a store listing | Packaging test |
+| AGP 9.1.0 after Flutter moved to 3.50.1 | Every release build failed 30 s in: Flutter now requires AGP 9.1.1+. Pinned to 9.1.1, the floor, not the newest, to change as little as possible | Building it; packaging test now checks the floor |
+| `BLEServer.exe` (win_ble's Windows helper) inside the APK | An Android app carrying a Windows program is what Play Protect flags. The exclude matched `Copy` tasks, and Flutter 3.50 made `copyFlutterAssets` a custom task, so it silently matched nothing. Now matched by name and deleted from the staged assets in `doLast` | Reading a built APK; packaging test now scans any built release APK |
 
 The app's realtime client had no tests at all before this phase — it took its
 server address from a compile-time constant, so nothing could point it

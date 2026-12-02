@@ -81,6 +81,20 @@ android {
     }
 }
 
+// The printer plugin depends on win_ble, whose Windows helper (BLEServer.exe)
+// Flutter copies into every platform's assets. It never runs on Android, and an
+// Android app carrying a Windows program is exactly what Play Protect looks for
+// in malware, so it is deleted from the staged assets before they are packed.
+// Matched by name only: Flutter 3.50 replaced its `Copy` task with a custom
+// CopyFlutterAssetsTask that has no exclude option, and a type filter then
+// silently matched nothing. The runbook's APK check catches a repeat.
+tasks.matching { it.name.startsWith("copyFlutterAssets") }.configureEach {
+    val staged = outputs.files
+    doLast {
+        staged.asFileTree.matching { include("**/BLEServer.exe") }.forEach { it.delete() }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
