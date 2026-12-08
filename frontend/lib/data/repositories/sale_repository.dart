@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import '../local/dao/costing_dao.dart';
 import '../local/dao/sale_dao.dart';
 import '../local/dao/sync_queue_dao.dart';
 import '../models/payment_method.dart';
 import '../models/product.dart';
 import '../models/sale.dart';
+import '../models/sale_day.dart';
 import '../models/sale_line.dart';
 import 'store_scope.dart';
 
@@ -88,8 +90,10 @@ class SaleRepository {
     int offset = 0,
   }) async {
     final dao = SaleDao(_db);
+    final share = await CostingDao(_db).typedSaleCostPercent(_storeId);
     final sales = await dao.recent(
       _storeId,
+      typedSaleCostPercent: share.percent,
       from: from,
       to: to,
       limit: limit,
@@ -103,6 +107,27 @@ class SaleRepository {
     return sales
         .map((sale) => sale.withLines(grouped[sale.id] ?? const []))
         .toList(growable: false);
+  }
+
+  /// The days between [from] and [to] that had sales, newest first.
+  Future<List<SaleDay>> days({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final share = await CostingDao(_db).typedSaleCostPercent(_storeId);
+    return SaleDao(
+      _db,
+    ).days(_storeId, typedSaleCostPercent: share.percent, from: from, to: to);
+  }
+
+  /// Every sale on the local calendar day of [day], newest first.
+  Future<List<Sale>> onDay(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    return history(
+      from: start,
+      to: DateTime(start.year, start.month, start.day + 1),
+      limit: 100000,
+    );
   }
 
   /// The sale, its lines, the stock deduction and the sync entry are written

@@ -9,6 +9,7 @@ import '../../data/models/product.dart';
 import '../../data/repositories/data_revision.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../shared/widgets/confirm_delete_dialog.dart';
 import '../../shared/widgets/feedback_messenger.dart';
 import '../../shared/widgets/page_body.dart';
 import '../authentication/auth_controller.dart';
@@ -82,6 +83,31 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
   Future<void> _scanBarcode() async {
     final code = await ref.read(barcodeScannerProvider).scanOnce(context);
     if (code != null && mounted) setState(() => _barcode.text = code);
+  }
+
+  /// Asks through the shared delete box; past sales keep the name.
+  Future<void> _delete(Product product) async {
+    final l10n = context.l10n;
+    final confirmed = await ConfirmDeleteDialog.show(
+      context,
+      title: l10n.productDeleteTitle(product.name),
+      message: l10n.productDeleteMessage,
+      deleteLabel: l10n.recordDelete,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(productRepositoryProvider).remove(product.id);
+      ref.read(dataRevisionProvider.notifier).localWrite();
+      if (!mounted) return;
+      FeedbackMessenger.success(context, l10n.productDeleted);
+      context.pop();
+    } on Object {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      FeedbackMessenger.error(context, l10n.productSaveFailed);
+    }
   }
 
   Future<void> _save() async {
@@ -263,6 +289,19 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
                           )
                         : Text(context.l10n.productSave),
                   ),
+                  if (existing != null &&
+                      ref.watch(canProvider(Permission.manageProducts))) ...[
+                    AppSpacing.gapMd,
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : () => _delete(existing),
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: Text(context.l10n.productDelete),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -114,11 +114,14 @@ class ProductDao {
     [delta, DateTime.now().toUtc().toIso8601String(), productId],
   );
 
+  /// Past sales keep the name. The barcode is released, as on the server,
+  /// so the same item can be added again with its code.
   Future<void> softDelete(String productId) => _db.update(
     'products',
     {
       'deleted_at': DateTime.now().toUtc().toIso8601String(),
       'is_active': 0,
+      'barcode': null,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
     },
     where: 'id = ?',

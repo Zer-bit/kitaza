@@ -183,6 +183,64 @@ void main() {
     );
   });
 
+  testWidgets('what was taken out, and what is left, sit under You earned', (
+    tester,
+  ) async {
+    // Phase 12.3: "You earned" stays profit; the subtraction the owner looks
+    // for is shown right under it.
+    final phone = await TestPhone.open(
+      tester,
+      screens: {
+        ...screens,
+        RoutePaths.withdrawals: (BuildContext _) => const Text('withdrawals'),
+      },
+    );
+    final rice = await addProduct(phone, 'Rice', 10);
+    await SaleRepository(
+      db: phone.db,
+      storeId: testStoreId,
+    ).record(cart: [CartLine.fromProduct(rice, quantity: 100)]);
+    await ExpenseRepository(
+      db: phone.db,
+      storeId: testStoreId,
+    ).record(category: ExpenseCategory.rent, amount: 100);
+    await WithdrawalRepository(
+      db: phone.db,
+      storeId: testStoreId,
+    ).record(amount: 150);
+    await phone.goTo(tester, RoutePaths.dashboard);
+
+    expect(find.text('You earned'), findsOneWidget);
+    expect(find.text(peso(200)), findsOneWidget, reason: 'still profit');
+    expect(find.text('You took out'), findsOneWidget);
+    expect(find.text(peso(150)), findsWidgets);
+    expect(find.text('Left in the business'), findsOneWidget);
+    expect(find.text(peso(50)), findsOneWidget);
+
+    await phone.tapAfterScrolling(tester, find.text('How is this counted?'));
+    expect(
+      find.text(
+        'You took out ${peso(150)}, so ${peso(50)} is left in the business.',
+      ),
+      findsOneWidget,
+    );
+    Navigator.of(tester.element(find.text('How is this counted?').last)).pop();
+    await phone.settle(tester);
+
+    await phone.tapAfterScrolling(tester, find.text('You took out'));
+    expect(find.text('withdrawals'), findsOneWidget);
+  });
+
+  testWidgets('the owner can reach withdrawals on a day with nothing else', (
+    tester,
+  ) async {
+    final phone = await TestPhone.open(tester, screens: screens);
+    await phone.goTo(tester, RoutePaths.dashboard);
+
+    await tester.scrollUntilVisible(find.text('Owner withdrawals'), 200);
+    expect(find.text('Owner withdrawals'), findsOneWidget);
+  });
+
   group('the "How is this counted?" sentence', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     DashboardSummary summary({double typed = 0}) => DashboardSummary(
@@ -197,6 +255,31 @@ void main() {
       health: BusinessHealth.unknown,
       typedSalesTotal: typed,
     );
+
+    test('says what taking money out left, or how far past it went', () {
+      DashboardSummary takenOut(double amount) => DashboardSummary(
+        period: ReportPeriod.today,
+        salesTotal: 1300,
+        saleCount: 5,
+        costOfGoods: 1000,
+        expensesTotal: 100,
+        withdrawalsTotal: amount,
+        previousNetProfit: 0,
+        lowStockCount: 0,
+        health: BusinessHealth.unknown,
+      );
+
+      expect(HowCountedSheet.takenOutSentence(l10n, takenOut(0)), isNull);
+      expect(
+        HowCountedSheet.takenOutSentence(l10n, takenOut(150)),
+        'You took out ${peso(150)}, so ${peso(50)} is left in the business.',
+      );
+      expect(
+        HowCountedSheet.takenOutSentence(l10n, takenOut(300)),
+        'You took out ${peso(300)}, which is ${peso(100)} more than you earned.',
+      );
+      expect(takenOut(300).netProfit, 200, reason: 'profit is untouched');
+    });
 
     test('says "about" only when keypad sales make it an estimate', () {
       expect(

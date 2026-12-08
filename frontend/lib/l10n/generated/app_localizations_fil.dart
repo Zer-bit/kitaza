@@ -41,9 +41,6 @@ class AppLocalizationsFil extends AppLocalizations {
       'Aalisin ito sa mga total mo. Puwede mo itong itala ulit kung nagkamali ka.';
 
   @override
-  String get recordDeleteKeep => 'Huwag';
-
-  @override
   String get commonAmount => 'Halaga';
 
   @override
@@ -343,6 +340,33 @@ class AppLocalizationsFil extends AppLocalizations {
   String dashboardWithdrawalsTaken(Object amount) {
     return 'Kumuha ka ng $amount ngayong panahon';
   }
+
+  @override
+  String get dashboardTookOut => 'Kinuha mo';
+
+  @override
+  String get dashboardLeftInBusiness => 'Natira sa negosyo';
+
+  @override
+  String countLeft(Object taken, Object left) {
+    return 'Kumuha ka ng $taken, kaya $left ang natira sa negosyo.';
+  }
+
+  @override
+  String countTookMore(Object taken, Object short) {
+    return 'Kumuha ka ng $taken, na $short na higit sa kinita mo.';
+  }
+
+  @override
+  String get reportWithdrawalsTitle => 'Perang kinuha mo';
+
+  @override
+  String reportWithdrawalsTotal(Object amount) {
+    return '$amount ngayong panahon';
+  }
+
+  @override
+  String get reportWithdrawalsSeeAll => 'Tingnan lahat';
 
   @override
   String get dashboardWithdrawalsPrompt =>
@@ -668,20 +692,33 @@ class AppLocalizationsFil extends AppLocalizations {
   }
 
   @override
-  String get saleVoidTitle => 'I-void ang bentang ito?';
+  String saleLineQuantityPrice(Object quantity, Object price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String saleDayItemsSold(Object quantity) {
+    return '$quantity item ang nabenta';
+  }
+
+  @override
+  String get saleDayEmpty => 'Walang benta sa araw na ito';
+
+  @override
+  String get saleDayOpenHint => 'Bubuksan ang lahat ng benta sa araw na ito';
+
+  @override
+  String get saleVoidTitle => 'Burahin ang bentang ito?';
 
   @override
   String get saleVoidMessage =>
       'Tatanggalin ang halaga sa kabuuan at ibabalik ang stock.';
 
   @override
-  String get saleVoidKeep => 'Huwag';
+  String get saleVoidConfirm => 'Burahin';
 
   @override
-  String get saleVoidConfirm => 'I-void';
-
-  @override
-  String get saleVoided => 'Na-void ang benta.';
+  String get saleVoided => 'Nabura ang benta.';
 
   @override
   String get salePickerSearch => 'Hanapin ang paninda o i-scan';
@@ -808,6 +845,21 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get productSaveFailed => 'Hindi ma-save ang paninda.';
+
+  @override
+  String get productDelete => 'Burahin ang produkto';
+
+  @override
+  String productDeleteTitle(Object name) {
+    return 'Burahin ang $name?';
+  }
+
+  @override
+  String get productDeleteMessage =>
+      'Mananatili ang pangalan nito sa mga nakaraang benta. Hindi na ito lalabas sa mga produkto mo, sa counter at sa scanner.';
+
+  @override
+  String get productDeleted => 'Nabura ang produkto.';
 
   @override
   String get productSearch => 'Hanapin ang paninda';
@@ -1615,11 +1667,11 @@ class AppLocalizationsFil extends AppLocalizations {
       'Puhunan, kita, gastos at ang health score. Kung wala ito, hindi makakarating sa phone niya ang puhunan.';
 
   @override
-  String get permissionDeleteRecords => 'Mag-void at magbura';
+  String get permissionDeleteRecords => 'Magbura ng record';
 
   @override
   String get permissionDeleteRecordsHint =>
-      'Mag-void ng benta at magbura ng gastos. Nakatala sa activity log ang bawat void.';
+      'Magbura ng benta at gastos. Nakatala sa activity log ang bawat binura.';
 
   @override
   String get staffSells => 'Nagbebenta';
@@ -1634,7 +1686,7 @@ class AppLocalizationsFil extends AppLocalizations {
   String get staffShortProfit => 'kita';
 
   @override
-  String get staffShortDelete => 'void';
+  String get staffShortDelete => 'nagbubura';
 
   @override
   String staffDevices(int count) {
@@ -1761,20 +1813,20 @@ class AppLocalizationsFil extends AppLocalizations {
   String get activityTitle => 'Aktibidad';
 
   @override
-  String get activityTileHint => 'Sino ang nagtala, nagbago at nag-void ng ano';
+  String get activityTileHint => 'Sino ang nagtala, nagbago at nagbura ng ano';
 
   @override
   String get activityFilterAll => 'Lahat';
 
   @override
-  String get activityFilterRemovals => 'Mga void at binura';
+  String get activityFilterRemovals => 'Mga binura';
 
   @override
   String get activityEmptyTitle => 'Wala pa rito';
 
   @override
   String get activityEmptyMessage =>
-      'Nakalista rito ang mga benta, pagbabago at void mula sa bawat phone, pati kung sino ang gumawa.';
+      'Nakalista rito ang mga benta, pagbabago at binura mula sa bawat phone, pati kung sino ang gumawa.';
 
   @override
   String get activityShowOlder => 'Ipakita ang mas luma';
@@ -1786,7 +1838,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String activitySaleVoided(Object name, Object amount) {
-    return 'Nag-void si $name ng benta na $amount';
+    return 'Binura ni $name ang benta na $amount';
   }
 
   @override
@@ -2416,7 +2468,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get guideRecordingSalesStep5Body =>
-      'Buksan ang Benta, hanapin ito, at i-void. Walang tahimik na binubura: mamarkahan itong void at babalik ang stock sa istante.';
+      'Buksan ang Benta, hanapin ito, at pindutin ang Burahin. Walang tahimik na binubura: nananatili ito sa activity log at babalik ang stock sa istante.';
 
   @override
   String get guideWhatYouSellTitle => 'Ang mga paninda mo';
@@ -2626,7 +2678,7 @@ class AppLocalizationsFil extends AppLocalizations {
 
   @override
   String get guideYourHelpersStep2Body =>
-      'Lahat ay puwedeng magbenta. Ikaw ang magdedesisyon kung puwede niyang palitan ang presyo, mag-record ng gastos, makita ang tubo mo, o mag-void ng benta.';
+      'Lahat ay puwedeng magbenta. Ikaw ang magdedesisyon kung puwede niyang palitan ang presyo, mag-record ng gastos, makita ang tubo mo, o magbura ng benta.';
 
   @override
   String get guideYourHelpersStep3Title =>

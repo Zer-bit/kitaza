@@ -158,12 +158,6 @@ abstract class AppLocalizations {
   /// **'It is taken out of your totals. You can record it again if this was a mistake.'**
   String get recordDeleteMessage;
 
-  /// No description provided for @recordDeleteKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep it'**
-  String get recordDeleteKeep;
-
   /// No description provided for @commonAmount.
   ///
   /// In en, this message translates to:
@@ -710,6 +704,48 @@ abstract class AppLocalizations {
   /// **'You took out {amount} this period'**
   String dashboardWithdrawalsTaken(Object amount);
 
+  /// No description provided for @dashboardTookOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You took out'**
+  String get dashboardTookOut;
+
+  /// No description provided for @dashboardLeftInBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Left in the business'**
+  String get dashboardLeftInBusiness;
+
+  /// No description provided for @countLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'You took out {taken}, so {left} is left in the business.'**
+  String countLeft(Object taken, Object left);
+
+  /// No description provided for @countTookMore.
+  ///
+  /// In en, this message translates to:
+  /// **'You took out {taken}, which is {short} more than you earned.'**
+  String countTookMore(Object taken, Object short);
+
+  /// No description provided for @reportWithdrawalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you took out'**
+  String get reportWithdrawalsTitle;
+
+  /// No description provided for @reportWithdrawalsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this period'**
+  String reportWithdrawalsTotal(Object amount);
+
+  /// No description provided for @reportWithdrawalsSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get reportWithdrawalsSeeAll;
+
   /// No description provided for @dashboardWithdrawalsPrompt.
   ///
   /// In en, this message translates to:
@@ -1154,10 +1190,34 @@ abstract class AppLocalizations {
   /// **'{amount} profit'**
   String saleProfitAmount(Object amount);
 
+  /// No description provided for @saleLineQuantityPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} × {price}'**
+  String saleLineQuantityPrice(Object quantity, Object price);
+
+  /// No description provided for @saleDayItemsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} items sold'**
+  String saleDayItemsSold(Object quantity);
+
+  /// No description provided for @saleDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales on this day'**
+  String get saleDayEmpty;
+
+  /// No description provided for @saleDayOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens every sale on this day'**
+  String get saleDayOpenHint;
+
   /// No description provided for @saleVoidTitle.
   ///
   /// In en, this message translates to:
-  /// **'Void this sale?'**
+  /// **'Delete this sale?'**
   String get saleVoidTitle;
 
   /// No description provided for @saleVoidMessage.
@@ -1166,22 +1226,16 @@ abstract class AppLocalizations {
   /// **'The amount is removed from your totals and any stock is put back.'**
   String get saleVoidMessage;
 
-  /// No description provided for @saleVoidKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep it'**
-  String get saleVoidKeep;
-
   /// No description provided for @saleVoidConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Void sale'**
+  /// **'Delete'**
   String get saleVoidConfirm;
 
   /// No description provided for @saleVoided.
   ///
   /// In en, this message translates to:
-  /// **'Sale voided.'**
+  /// **'Sale deleted.'**
   String get saleVoided;
 
   /// No description provided for @salePickerSearch.
@@ -1417,6 +1471,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the product.'**
   String get productSaveFailed;
+
+  /// No description provided for @productDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get productDelete;
+
+  /// No description provided for @productDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String productDeleteTitle(Object name);
+
+  /// No description provided for @productDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Past sales keep its name. It stops showing in your products, at the counter and in the scanner.'**
+  String get productDeleteMessage;
+
+  /// No description provided for @productDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Product deleted.'**
+  String get productDeleted;
 
   /// No description provided for @productSearch.
   ///
@@ -2675,13 +2753,13 @@ abstract class AppLocalizations {
   /// No description provided for @permissionDeleteRecords.
   ///
   /// In en, this message translates to:
-  /// **'Void and delete'**
+  /// **'Delete records'**
   String get permissionDeleteRecords;
 
   /// No description provided for @permissionDeleteRecordsHint.
   ///
   /// In en, this message translates to:
-  /// **'Void sales and delete expenses. Every void is kept in the activity log.'**
+  /// **'Delete sales and expenses. Every deletion is kept in the activity log.'**
   String get permissionDeleteRecordsHint;
 
   /// No description provided for @staffSells.
@@ -2711,7 +2789,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffShortDelete.
   ///
   /// In en, this message translates to:
-  /// **'voids'**
+  /// **'deletes'**
   String get staffShortDelete;
 
   /// No description provided for @staffDevices.
@@ -2891,7 +2969,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityTileHint.
   ///
   /// In en, this message translates to:
-  /// **'Who recorded, changed and voided what'**
+  /// **'Who recorded, changed and deleted what'**
   String get activityTileHint;
 
   /// No description provided for @activityFilterAll.
@@ -2903,7 +2981,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityFilterRemovals.
   ///
   /// In en, this message translates to:
-  /// **'Voids and deletions'**
+  /// **'Deletions'**
   String get activityFilterRemovals;
 
   /// No description provided for @activityEmptyTitle.
@@ -2915,7 +2993,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Sales, changes and voids from every phone are listed here, with who made them.'**
+  /// **'Sales, changes and deletions from every phone are listed here, with who made them.'**
   String get activityEmptyMessage;
 
   /// No description provided for @activityShowOlder.
@@ -2933,7 +3011,7 @@ abstract class AppLocalizations {
   /// No description provided for @activitySaleVoided.
   ///
   /// In en, this message translates to:
-  /// **'{name} voided a sale of {amount}'**
+  /// **'{name} deleted a sale of {amount}'**
   String activitySaleVoided(Object name, Object amount);
 
   /// No description provided for @activityExpenseRecorded.
@@ -3814,7 +3892,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideRecordingSalesStep5Body.
   ///
   /// In en, this message translates to:
-  /// **'Open Sales, find it, and void it. Nothing is erased quietly: the sale is marked void and the stock goes back on the shelf.'**
+  /// **'Open Sales, find it, and tap Delete. Nothing is erased quietly: the deletion stays in the activity log and the stock goes back on the shelf.'**
   String get guideRecordingSalesStep5Body;
 
   /// No description provided for @guideWhatYouSellTitle.
@@ -4162,7 +4240,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideYourHelpersStep2Body.
   ///
   /// In en, this message translates to:
-  /// **'Everyone can sell. You decide separately whether they can change prices, record expenses, see your profit, or void a sale.'**
+  /// **'Everyone can sell. You decide separately whether they can change prices, record expenses, see your profit, or delete a sale.'**
   String get guideYourHelpersStep2Body;
 
   /// No description provided for @guideYourHelpersStep3Title.

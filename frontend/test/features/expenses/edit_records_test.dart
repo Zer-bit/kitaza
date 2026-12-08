@@ -100,7 +100,9 @@ void main() {
     expect(saved?.category, ExpenseCategory.inventory);
   });
 
-  testWidgets('deleting from the buttons asks first', (tester) async {
+  testWidgets('deleting from the buttons asks first; ✕ keeps it', (
+    tester,
+  ) async {
     final phone = await TestPhone.open(tester, screens: screens);
     await seedRent(phone);
     await phone.goTo(tester, RoutePaths.expenseHistory);
@@ -110,8 +112,9 @@ void main() {
     await tester.tap(find.text('Delete'));
     await phone.settle(tester);
     expect(find.text('Delete this?'), findsOneWidget);
+    expect(find.text('Keep it'), findsNothing, reason: '✕ replaced it');
 
-    await tester.tap(find.text('Keep it'));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await phone.settle(tester);
     final repository = ExpenseRepository(db: phone.db, storeId: testStoreId);
     expect(await repository.history(), hasLength(1));
@@ -119,6 +122,29 @@ void main() {
     await tester.tap(find.text('Stall rent'));
     await phone.settle(tester);
     await tester.tap(find.text('Delete'));
+    await phone.settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+    await phone.settle(tester);
+    expect(await repository.history(), isEmpty);
+  });
+
+  testWidgets('a swipe asks through the same box before deleting', (
+    tester,
+  ) async {
+    final phone = await TestPhone.open(tester, screens: screens);
+    await seedRent(phone);
+    await phone.goTo(tester, RoutePaths.expenseHistory);
+    final repository = ExpenseRepository(db: phone.db, storeId: testStoreId);
+
+    await tester.drag(find.text('Stall rent'), const Offset(-500, 0));
+    await phone.settle(tester);
+    expect(find.text('Delete this?'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await phone.settle(tester);
+    expect(await repository.history(), hasLength(1), reason: '✕ keeps it');
+    expect(find.text('Stall rent'), findsOneWidget);
+
+    await tester.drag(find.text('Stall rent'), const Offset(-500, 0));
     await phone.settle(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await phone.settle(tester);

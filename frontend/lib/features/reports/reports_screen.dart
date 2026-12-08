@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/route_paths.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/report_models.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/async_content.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/page_body.dart';
+import '../authentication/auth_controller.dart';
 import '../dashboard/dashboard_controller.dart';
 import '../dashboard/widgets/period_selector.dart';
 import '../insights/insights_section.dart';
@@ -15,6 +18,7 @@ import 'widgets/expense_breakdown_card.dart';
 import 'widgets/profit_trend_chart.dart';
 import 'widgets/top_products_card.dart';
 import 'widgets/unusual_expenses_card.dart';
+import 'widgets/withdrawals_card.dart';
 
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
@@ -32,7 +36,8 @@ class ReportsScreen extends ConsumerWidget {
           final hasAnything =
               data.trend.isNotEmpty ||
               data.topProducts.isNotEmpty ||
-              data.expenseBreakdown.isNotEmpty;
+              data.expenseBreakdown.isNotEmpty ||
+              data.withdrawals.isNotEmpty;
 
           // Nothing sold yet means nothing to chart and nothing to suggest.
           if (!hasAnything) {
@@ -68,6 +73,15 @@ class ReportsScreen extends ConsumerWidget {
                     ],
                     if (data.expenseBreakdown.isNotEmpty) ...[
                       ExpenseBreakdownCard(slices: data.expenseBreakdown),
+                      AppSpacing.gapMd,
+                    ],
+                    if (data.withdrawals.isNotEmpty) ...[
+                      WithdrawalsCard(
+                        withdrawals: data.withdrawals,
+                        onSeeAll: ref.watch(currentAccessProvider).isOwner
+                            ? () => context.push(RoutePaths.withdrawals)
+                            : null,
+                      ),
                       AppSpacing.gapMd,
                     ],
                     if (data.unusualExpenses.isNotEmpty) ...[

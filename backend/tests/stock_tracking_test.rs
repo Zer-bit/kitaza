@@ -188,3 +188,35 @@ async fn existing_products_start_counted_only_if_ever_stocked(pool: PgPool) {
         assert_eq!(product(&app, &owner, id).await["track_stock"], counted);
     }
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn a_deleted_product_frees_its_barcode(pool: PgPool) {
+    // Phase 12.4: deleting an item and adding it again with the same code
+    // must not be refused as a duplicate barcode.
+    let app = TestApp::new(pool);
+    let owner = app.register("example@example.com").await;
+    let (old, new) = (Uuid::new_v4(), Uuid::new_v4());
+    let code = json!({ "barcode": "4801981116072" });
+
+    app.push(
+        &owner,
+        json!({ "products": [item(old, "Coke", 5.0, code.clone())] }),
+    )
+    .await;
+    let (applied, rejected) = app
+        .push_verdicts(
+            &owner,
+            json!({ "deletions": [{ "entity": "product", "id": old }] }),
+        )
+        .await;
+    assert_eq!(applied.len(), 1, "{rejected:?}");
+
+    let (applied, rejected) = app
+        .push_verdicts(
+            &owner,
+            json!({ "products": [item(new, "Coke 1.5L", 5.0, code)] }),
+        )
+        .await;
+    assert_eq!(applied.len(), 1, "{rejected:?}");
+    assert_eq!(product(&app, &owner, new).await["barcode"], "4801981116072");
+}

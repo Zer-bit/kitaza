@@ -5,7 +5,8 @@ to a product small businesses pay for monthly. Phases 0–10 are **done and
 verified** as far as they can be without real phones, real stores and a live
 payment account; Phases 5–10 list exactly what that leaves. Phase 11 is
 done in code and tests; its Filipino wording still needs a native speaker's
-read before release.
+read before release. Phase 12 (fixes from testing the Phase 11 APK) is done
+in code and tests, with the same wording caveat.
 
 Each phase ends at something demonstrable, because the biggest risk in this
 product is not technical — it is that store owners keep using their notebook.
@@ -935,6 +936,130 @@ Flutter 3.50 marks `package:flutter/material.dart` as deprecated, so
 most untouched here) and exits non-zero. Formatting, every other analyzer
 rule, and all tests on both sides pass. Moving to `material_ui` is its own
 change.
+
+---
+
+## Phase 12 — Deleting, sales by day, and withdrawals you can see ✅ Done
+
+Four reports from testing the Phase 11 APK:
+
+1. The "Void this sale?" box has a "Keep it" button and a "Void sale" button
+   that looks like the safe choice. Owners do not say "void".
+2. Sales are one long list; a week of sales is hard to read day by day.
+3. *"Owner withdrawal features not working (dili mo minus sa earnings)"* and
+   *"no owner withdrawal chart/record"*.
+4. *"Can't delete products"*: there is no Delete anywhere. The repository
+   can remove a product; no screen calls it.
+
+### 12.1 One delete box, the same everywhere
+
+```
+┌──────────────────────────────┐
+│ Delete this sale?          ✕ │
+│ The amount is removed from   │
+│ your totals and any stock is │
+│ put back.                    │
+│ ┌──────────────────────────┐ │
+│ │         Delete           │ │  ← red
+│ └──────────────────────────┘ │
+└──────────────────────────────┘
+```
+
+- [x] **✕ in the top right closes it**; there is no "Keep it" button.
+- [x] **One red "Delete" button.** "Void" is gone from every word an owner
+      reads ("Sale deleted."). Underneath nothing changes: the sale is
+      soft-deleted, stock goes back, and it syncs as before.
+- [x] **The same box for every delete:** sales, products, expenses and
+      withdrawals, so an owner learns it once.
+
+### 12.2 Sales grouped by day
+
+**Decision (owner's choice):** *Today* lists its sales straight away, as now.
+*This week* and *This month* show one card per day:
+
+```
+┌────────────────────────────────────┐
+│ Yesterday · Mon 7 Dec          ›   │
+│ 4 sales · ₱330.00 · ₱110.00 profit │
+└────────────────────────────────────┘
+```
+
+- [x] **A day card** shows the day ("Today", "Yesterday", the weekday, then the
+      date), how many sales, the total, and the profit for someone allowed
+      to see profit.
+- [x] **Tapping it opens that day's page** (`/sales/day/2026-12-07`): the
+      day's totals at the top, then every sale with its time, payment method
+      and each item (name, quantity × price, line total). Tapping a sale
+      opens its receipt; Delete is on each sale for someone who may delete.
+- [x] The day page reads its own day from the database, so it is complete
+      however many sales the period list holds.
+
+### 12.3 Withdrawals you can see
+
+**Decision (owner's choice):** "You earned" stays profit. Taking money home
+is not a cost of the store, and subtracting it would turn the health banner
+red in a week the owner simply paid themselves. Under it, the money section
+now shows the subtraction the tester was looking for:
+
+```
+You earned            ₱200.00
+You took out          ₱150.00  ›
+Left in the business   ₱50.00
+```
+
+- [x] **"You took out" and "Left in the business"** under "You earned", for
+      the owner and anyone allowed to see profit, whenever anything was taken
+      out. Tapping it opens Withdrawals.
+- [x] **Withdrawals can always be reached** from the home screen. The card
+      used to appear only after a sale or expense in the period.
+- [x] **Reports get a "Money you took out" card**: the period's total and
+      one bar per day it happened (the latest 7 days), with "See all" for
+      the owner, which opens Withdrawals.
+- [x] "How is this counted?" ends with *"You took out ₱150, so ₱50 is left
+      in the business."*
+
+### 12.4 Deleting a product
+
+- [x] **Delete on the product's page**, for someone allowed to manage
+      products, using the box from 12.1: *"Delete Coke 1.5L? Past sales keep
+      its name. It stops showing in your products and at the counter."*
+- [x] Past sales, receipts and reports keep the name; the product leaves the
+      list, the counter and the scanner. It syncs as a deletion.
+- [x] **Deleting frees the barcode,** on the phone and on the server. The
+      server's one-barcode-per-store index also covers deleted rows, so
+      without this an owner who deleted an item and added it again with
+      the same code was refused.
+
+### Decided while building
+
+- **Swiping a row asks too.** Expenses and withdrawals could be deleted by
+  one swipe with no question; the swipe now opens the same box. A shared
+  `SwipeToDelete` row also hides itself the moment it is swiped away:
+  before, the row stayed in the list until the database reload finished,
+  and any rebuild in that gap was a Flutter error (found by the new test).
+- **Delete is a button on each sale,** not the long-press it used to be,
+  which nobody found.
+- **Profit per sale and per day uses the Phase 11 counting** (keypad sales
+  at the store's puhunan share), so a day's profit on the Sales screen adds
+  up to "You earned" on the home screen. It used to count a keypad sale's
+  puhunan as ₱0.
+- **"Void" stays in the server's activity names** (`sale_voided`) and API;
+  only the words an owner reads changed.
+
+### What it costs
+
+No new packages and no schema change. The day cards add one grouped query
+(by local date) per Sales screen load; the day page reads one day's sales.
+
+**Done when:** every delete uses the ✕ and red Delete box; a week of sales
+reads as day cards and each opens its own page; the home screen shows what
+was taken out and what is left; Reports show withdrawals; an owner can
+delete a product. Tests on each.
+
+**Where it stands:** every item has a passing test (590 phone tests, all
+server integration tests). Not yet seen on a real phone or in Firefox; the
+Filipino wording (*Burahin*, *Binura ni …*) needs a native speaker's read,
+as in Phases 10 and 11.
 
 ---
 

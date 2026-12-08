@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kitaza_app/app/route_paths.dart';
 import 'package:kitaza_app/data/repositories/sale_repository.dart';
@@ -62,7 +63,15 @@ void main() {
     await openHistory(tester, _FakePrinter());
 
     expect(find.text('Receipt'), findsOneWidget);
-    expect(find.textContaining('Quick sale'), findsOneWidget);
+    // The sale card behind the sheet lists the items too; this is the
+    // receipt's own line.
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.textContaining('Quick sale'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('₱ 65.00'), findsOneWidget);
     expect(find.textContaining('Thank you!'), findsOneWidget);
   });

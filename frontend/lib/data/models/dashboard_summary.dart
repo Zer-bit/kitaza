@@ -66,6 +66,11 @@ class DashboardSummary {
 
   bool get costOfGoodsIsEstimate => typedSalesTotal > 0;
 
+  /// What the business kept of what it earned once the owner's withdrawals
+  /// are taken out. Below zero, the owner took out more than was earned.
+  /// The server sends the same figure as `cash_movement`.
+  double get leftInBusiness => netProfit - withdrawalsTotal;
+
   bool get hasActivity => saleCount > 0 || expensesTotal > 0;
 
   static DashboardSummary empty(ReportPeriod period) => DashboardSummary(

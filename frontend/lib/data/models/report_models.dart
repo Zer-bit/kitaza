@@ -1,4 +1,5 @@
 import 'expense_category.dart';
+import 'owner_withdrawal.dart';
 
 class DailyProfitPoint {
   const DailyProfitPoint({
@@ -65,12 +66,16 @@ class PeriodReport {
     required this.topProducts,
     required this.expenseBreakdown,
     required this.unusualExpenses,
+    this.withdrawals = const [],
   });
 
   final List<DailyProfitPoint> trend;
   final List<ProductPerformance> topProducts;
   final List<ExpenseSlice> expenseBreakdown;
   final List<UnusualExpense> unusualExpenses;
+
+  /// Money the owner took out in the period, newest first.
+  final List<OwnerWithdrawal> withdrawals;
 
   static const PeriodReport empty = PeriodReport(
     trend: [],

@@ -1,6 +1,9 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../../core/formatting/centavos.dart';
+import '../../analysis/typed_sale_cost.dart';
 import '../../models/sale.dart';
+import '../../models/sale_day.dart';
 import '../../models/sale_line.dart';
 
 class SaleDao {
@@ -36,35 +39,87 @@ class SaleDao {
     await batch.commit(noResult: true);
   }
 
+  /// Newest first, each with its puhunan counted as the home screen counts
+  /// it, so the profit beside a sale agrees with "You earned".
   Future<List<Sale>> recent(
     String storeId, {
+    required int typedSaleCostPercent,
     DateTime? from,
     DateTime? to,
     int limit = 50,
     int offset = 0,
   }) async {
-    final where = StringBuffer('store_id = ? AND deleted_at IS NULL');
-    final args = <Object?>[storeId];
+    final where = StringBuffer('s.store_id = ? AND s.deleted_at IS NULL');
+    final args = <Object?>[typedSaleCostPercent, storeId];
 
     if (from != null) {
-      where.write(' AND occurred_at >= ?');
+      where.write(' AND s.occurred_at >= ?');
       args.add(from.toUtc().toIso8601String());
     }
     if (to != null) {
-      where.write(' AND occurred_at < ?');
+      where.write(' AND s.occurred_at < ?');
       args.add(to.toUtc().toIso8601String());
     }
 
-    final rows = await _db.query(
-      'sales',
-      where: where.toString(),
-      whereArgs: args,
-      orderBy: 'occurred_at DESC',
-      limit: limit,
-      offset: offset,
+    final rows = await _db.rawQuery(
+      '''
+      SELECT s.*, ${TypedSaleCost.saleCostSql} AS counted_cost
+      FROM sales s
+      ${TypedSaleCost.costedLinesJoin}
+      WHERE $where
+      GROUP BY s.id
+      ORDER BY s.occurred_at DESC
+      LIMIT ? OFFSET ?
+      ''',
+      [...args, limit, offset],
     );
 
     return rows.map(Sale.fromRow).toList(growable: false);
+  }
+
+  /// One row per local day that had a sale, newest first.
+  Future<List<SaleDay>> days(
+    String storeId, {
+    required int typedSaleCostPercent,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final rows = await _db.rawQuery(
+      '''
+      SELECT day,
+             COUNT(*)                           AS sale_count,
+             COALESCE(SUM(total_amount), 0)     AS sales_total,
+             COALESCE(SUM(total_amount - cost), 0) AS profit
+      FROM (
+        SELECT s.id, s.total_amount,
+               date(s.occurred_at, 'localtime') AS day,
+               ${TypedSaleCost.saleCostSql} AS cost
+        FROM sales s
+        ${TypedSaleCost.costedLinesJoin}
+        WHERE s.store_id = ? AND s.deleted_at IS NULL
+          AND s.occurred_at >= ? AND s.occurred_at < ?
+        GROUP BY s.id
+      )
+      GROUP BY day
+      ORDER BY day DESC
+      ''',
+      [
+        typedSaleCostPercent,
+        storeId,
+        from.toUtc().toIso8601String(),
+        to.toUtc().toIso8601String(),
+      ],
+    );
+
+    return [
+      for (final row in rows)
+        SaleDay(
+          day: DateTime.parse(row['day']! as String),
+          saleCount: row['sale_count']! as int,
+          salesTotal: Centavos.toPesos((row['sales_total']! as num).round()),
+          profit: Centavos.toPesos((row['profit']! as num).round()),
+        ),
+    ];
   }
 
   Future<List<SaleLine>> linesFor(String saleId) async {

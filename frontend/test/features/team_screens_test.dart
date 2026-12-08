@@ -171,7 +171,7 @@ void main() {
       await open(tester, RoutePaths.activity, (_) => const ActivityScreen());
 
       expect(
-        find.text('Nena Reyes voided a sale of ₱1,250.50'),
+        find.text('Nena Reyes deleted a sale of ₱1,250.50'),
         findsOneWidget,
       );
       expect(
@@ -199,15 +199,13 @@ void main() {
       );
 
       expect(
-        find.text('Nag-void si Nena Reyes ng benta na ₱1,250.50'),
+        find.text('Binura ni Nena Reyes ang benta na ₱1,250.50'),
         findsOneWidget,
       );
       expect(find.text('Lahat'), findsOneWidget);
     });
 
-    testWidgets('can be narrowed to voids and deletions, and paged back', (
-      tester,
-    ) async {
+    testWidgets('can be narrowed to deletions, and paged back', (tester) async {
       final events = sampleActivity();
       api.activityPages = [
         ActivityPage(events: events.take(3).toList(), nextBefore: 4),
@@ -228,11 +226,11 @@ void main() {
       expect(api.activityRequests.last.before, 4);
       expect(find.text('Show older'), findsNothing);
 
-      await tester.tap(find.text('Voids and deletions'));
+      await tester.tap(find.text('Deletions'));
       await tester.pumpAndSettle();
       expect(api.activityRequests.last.onlyRemovals, isTrue);
       expect(find.textContaining('recorded a sale'), findsNothing);
-      expect(find.textContaining('voided a sale'), findsOneWidget);
+      expect(find.textContaining('deleted a sale'), findsOneWidget);
     });
 
     test('every kind of entry reads as a sentence in both languages', () {

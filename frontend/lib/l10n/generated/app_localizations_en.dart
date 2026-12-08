@@ -41,9 +41,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'It is taken out of your totals. You can record it again if this was a mistake.';
 
   @override
-  String get recordDeleteKeep => 'Keep it';
-
-  @override
   String get commonAmount => 'Amount';
 
   @override
@@ -342,6 +339,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboardWithdrawalsTaken(Object amount) {
     return 'You took out $amount this period';
   }
+
+  @override
+  String get dashboardTookOut => 'You took out';
+
+  @override
+  String get dashboardLeftInBusiness => 'Left in the business';
+
+  @override
+  String countLeft(Object taken, Object left) {
+    return 'You took out $taken, so $left is left in the business.';
+  }
+
+  @override
+  String countTookMore(Object taken, Object short) {
+    return 'You took out $taken, which is $short more than you earned.';
+  }
+
+  @override
+  String get reportWithdrawalsTitle => 'Money you took out';
+
+  @override
+  String reportWithdrawalsTotal(Object amount) {
+    return '$amount this period';
+  }
+
+  @override
+  String get reportWithdrawalsSeeAll => 'See all';
 
   @override
   String get dashboardWithdrawalsPrompt =>
@@ -669,20 +693,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get saleVoidTitle => 'Void this sale?';
+  String saleLineQuantityPrice(Object quantity, Object price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String saleDayItemsSold(Object quantity) {
+    return '$quantity items sold';
+  }
+
+  @override
+  String get saleDayEmpty => 'No sales on this day';
+
+  @override
+  String get saleDayOpenHint => 'Opens every sale on this day';
+
+  @override
+  String get saleVoidTitle => 'Delete this sale?';
 
   @override
   String get saleVoidMessage =>
       'The amount is removed from your totals and any stock is put back.';
 
   @override
-  String get saleVoidKeep => 'Keep it';
+  String get saleVoidConfirm => 'Delete';
 
   @override
-  String get saleVoidConfirm => 'Void sale';
-
-  @override
-  String get saleVoided => 'Sale voided.';
+  String get saleVoided => 'Sale deleted.';
 
   @override
   String get salePickerSearch => 'Search product or scan code';
@@ -809,6 +846,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSaveFailed => 'Could not save the product.';
+
+  @override
+  String get productDelete => 'Delete product';
+
+  @override
+  String productDeleteTitle(Object name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get productDeleteMessage =>
+      'Past sales keep its name. It stops showing in your products, at the counter and in the scanner.';
+
+  @override
+  String get productDeleted => 'Product deleted.';
 
   @override
   String get productSearch => 'Search products';
@@ -1624,11 +1676,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cost prices, profit, expenses and the health score. Without this, costs never reach their phone.';
 
   @override
-  String get permissionDeleteRecords => 'Void and delete';
+  String get permissionDeleteRecords => 'Delete records';
 
   @override
   String get permissionDeleteRecordsHint =>
-      'Void sales and delete expenses. Every void is kept in the activity log.';
+      'Delete sales and expenses. Every deletion is kept in the activity log.';
 
   @override
   String get staffSells => 'Sells';
@@ -1643,7 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffShortProfit => 'profit';
 
   @override
-  String get staffShortDelete => 'voids';
+  String get staffShortDelete => 'deletes';
 
   @override
   String staffDevices(int count) {
@@ -1771,20 +1823,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityTitle => 'Activity';
 
   @override
-  String get activityTileHint => 'Who recorded, changed and voided what';
+  String get activityTileHint => 'Who recorded, changed and deleted what';
 
   @override
   String get activityFilterAll => 'Everything';
 
   @override
-  String get activityFilterRemovals => 'Voids and deletions';
+  String get activityFilterRemovals => 'Deletions';
 
   @override
   String get activityEmptyTitle => 'Nothing here yet';
 
   @override
   String get activityEmptyMessage =>
-      'Sales, changes and voids from every phone are listed here, with who made them.';
+      'Sales, changes and deletions from every phone are listed here, with who made them.';
 
   @override
   String get activityShowOlder => 'Show older';
@@ -1796,7 +1848,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String activitySaleVoided(Object name, Object amount) {
-    return '$name voided a sale of $amount';
+    return '$name deleted a sale of $amount';
   }
 
   @override
@@ -2427,7 +2479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideRecordingSalesStep5Body =>
-      'Open Sales, find it, and void it. Nothing is erased quietly: the sale is marked void and the stock goes back on the shelf.';
+      'Open Sales, find it, and tap Delete. Nothing is erased quietly: the deletion stays in the activity log and the stock goes back on the shelf.';
 
   @override
   String get guideWhatYouSellTitle => 'What you sell';
@@ -2633,7 +2685,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideYourHelpersStep2Body =>
-      'Everyone can sell. You decide separately whether they can change prices, record expenses, see your profit, or void a sale.';
+      'Everyone can sell. You decide separately whether they can change prices, record expenses, see your profit, or delete a sale.';
 
   @override
   String get guideYourHelpersStep3Title => 'Their phone and yours agree';

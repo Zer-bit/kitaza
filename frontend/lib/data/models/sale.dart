@@ -12,6 +12,7 @@ class Sale {
     this.discountAmount = 0,
     this.note,
     this.lines = const [],
+    this.countedCost,
   });
 
   final String id;
@@ -23,7 +24,12 @@ class Sale {
   final DateTime occurredAt;
   final List<SaleLine> lines;
 
-  double get profitAmount => totalAmount - costAmount;
+  /// The puhunan as the home screen counts it (keypad sales at the store's
+  /// share, a ₱0 product line at today's cost price), when it was read that
+  /// way. [costAmount] is what was stored when the sale was made.
+  final double? countedCost;
+
+  double get profitAmount => totalAmount - (countedCost ?? costAmount);
 
   Sale withLines(List<SaleLine> value) => Sale(
     id: id,
@@ -34,6 +40,7 @@ class Sale {
     note: note,
     occurredAt: occurredAt,
     lines: value,
+    countedCost: countedCost,
   );
 
   Map<String, Object?> toRow() => {
@@ -55,6 +62,9 @@ class Sale {
     discountAmount: Centavos.toPesos(row['discount_amount'] as int? ?? 0),
     note: row['note'] as String?,
     occurredAt: readDate(row['occurred_at']),
+    countedCost: row['counted_cost'] == null
+        ? null
+        : Centavos.toPesos((row['counted_cost']! as num).round()),
   );
 
   Map<String, Object?> toPushJson() => {

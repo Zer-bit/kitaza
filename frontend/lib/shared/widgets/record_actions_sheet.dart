@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../l10n/l10n.dart';
+import 'confirm_delete_dialog.dart';
 import 'money_text.dart';
 
 /// What tapping a saved expense or withdrawal opens: the record, and plain
@@ -80,27 +81,13 @@ abstract final class RecordActionsSheet {
     }
   }
 
-  static Future<bool> _confirmDelete(BuildContext context) async {
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.recordDeleteTitle),
-        content: Text(l10n.recordDeleteMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.recordDeleteKeep),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.recordDelete),
-          ),
-        ],
-      ),
-    );
-    return confirmed ?? false;
-  }
+  static Future<bool> _confirmDelete(BuildContext context) =>
+      ConfirmDeleteDialog.show(
+        context,
+        title: context.l10n.recordDeleteTitle,
+        message: context.l10n.recordDeleteMessage,
+        deleteLabel: context.l10n.recordDelete,
+      );
 }
 
 enum _Choice { edit, delete }

@@ -122,10 +122,13 @@ impl ProductRepository {
     }
 
     /// Returns the removed product's name, or `None` if there was nothing
-    /// to remove.
+    /// to remove. The barcode is released, so the owner can add the item
+    /// again with the same code: barcodes are unique per store, deleted rows
+    /// included.
     pub async fn soft_delete(&self, store_id: Uuid, product_id: Uuid) -> ApiResult<Option<String>> {
         let removed: Option<(String,)> = sqlx::query_as(
-            "UPDATE products SET deleted_at = now(), is_active = FALSE, updated_at = now()
+            "UPDATE products
+             SET deleted_at = now(), is_active = FALSE, barcode = NULL, updated_at = now()
              WHERE store_id = $1 AND id = $2 AND deleted_at IS NULL
              RETURNING name",
         )

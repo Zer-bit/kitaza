@@ -110,7 +110,9 @@ void main() {
     expect(find.text('Expense'), findsOneWidget);
   });
 
-  testWidgets('a cashier cannot void a sale or see its profit', (tester) async {
+  testWidgets('a cashier cannot delete a sale or see its profit', (
+    tester,
+  ) async {
     await openAs(
       tester,
       cashier,
@@ -119,7 +121,9 @@ void main() {
     );
 
     expect(find.textContaining('profit'), findsNothing);
-    await tester.longPress(find.text('Coke 1.5L'));
+    expect(find.text('Coke 1.5L'), findsWidgets, reason: 'the sale is listed');
+    expect(find.text('Delete'), findsNothing);
+    await tester.longPress(find.text('Coke 1.5L').first);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
   });

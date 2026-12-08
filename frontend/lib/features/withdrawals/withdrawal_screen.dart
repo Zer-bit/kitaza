@@ -14,6 +14,7 @@ import '../../shared/widgets/money_text.dart';
 import '../../shared/widgets/page_body.dart';
 import '../../shared/widgets/record_actions_sheet.dart';
 import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/swipe_to_delete.dart';
 import 'withdrawal_controller.dart';
 
 /// Separating owner withdrawals from expenses is the single change that makes
@@ -61,8 +62,10 @@ class WithdrawalScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 96),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) =>
-                      _WithdrawalRow(withdrawal: items[index]),
+                  itemBuilder: (context, index) => _WithdrawalRow(
+                    key: ValueKey(items[index].id),
+                    withdrawal: items[index],
+                  ),
                 );
               },
             ),
@@ -101,7 +104,7 @@ class _ExplainerCard extends StatelessWidget {
 }
 
 class _WithdrawalRow extends ConsumerWidget {
-  const _WithdrawalRow({required this.withdrawal});
+  const _WithdrawalRow({super.key, required this.withdrawal});
 
   final OwnerWithdrawal withdrawal;
 
@@ -117,22 +120,10 @@ class _WithdrawalRow extends ConsumerWidget {
       }
     }
 
-    return Dismissible(
-      key: ValueKey(withdrawal.id),
-      direction: DismissDirection.endToStart,
-      onDismissed: (_) async {
-        await ref.read(withdrawalRepositoryProvider).remove(withdrawal.id);
-        ref.read(dataRevisionProvider.notifier).localWrite();
-      },
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: AppSpacing.lg),
-        color: Theme.of(context).colorScheme.errorContainer,
-        child: Icon(
-          Icons.delete_outline_rounded,
-          color: Theme.of(context).colorScheme.onErrorContainer,
-        ),
-      ),
+    return SwipeToDelete(
+      id: withdrawal.id,
+      enabled: true,
+      onDelete: delete,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

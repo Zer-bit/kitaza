@@ -15,6 +15,7 @@ import '../../shared/widgets/feedback_messenger.dart';
 import '../../shared/widgets/money_text.dart';
 import '../../shared/widgets/page_body.dart';
 import '../../shared/widgets/record_actions_sheet.dart';
+import '../../shared/widgets/swipe_to_delete.dart';
 import '../authentication/auth_controller.dart';
 import '../dashboard/dashboard_controller.dart';
 import '../dashboard/widgets/period_selector.dart';
@@ -75,8 +76,10 @@ class ExpenseHistoryScreen extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: 96),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) =>
-                      _ExpenseRow(expense: items[index]),
+                  itemBuilder: (context, index) => _ExpenseRow(
+                    key: ValueKey(items[index].id),
+                    expense: items[index],
+                  ),
                 );
               },
             ),
@@ -88,7 +91,7 @@ class ExpenseHistoryScreen extends ConsumerWidget {
 }
 
 class _ExpenseRow extends ConsumerWidget {
-  const _ExpenseRow({required this.expense});
+  const _ExpenseRow({super.key, required this.expense});
 
   final Expense expense;
 
@@ -108,24 +111,10 @@ class _ExpenseRow extends ConsumerWidget {
       }
     }
 
-    return Dismissible(
-      key: ValueKey(expense.id),
-      direction: mayDelete
-          ? DismissDirection.endToStart
-          : DismissDirection.none,
-      onDismissed: (_) async {
-        await ref.read(expenseRepositoryProvider).remove(expense.id);
-        ref.read(dataRevisionProvider.notifier).localWrite();
-      },
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: AppSpacing.lg),
-        color: Theme.of(context).colorScheme.errorContainer,
-        child: Icon(
-          Icons.delete_outline_rounded,
-          color: Theme.of(context).colorScheme.onErrorContainer,
-        ),
-      ),
+    return SwipeToDelete(
+      id: expense.id,
+      enabled: mayDelete,
+      onDelete: delete,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

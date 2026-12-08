@@ -24,6 +24,7 @@ import '../features/products/product_editor_screen.dart';
 import '../features/products/product_list_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/sales/record_sale_screen.dart';
+import '../features/sales/sale_day_screen.dart';
 import '../features/sales/sale_history_screen.dart';
 import '../features/settings/cloud_upgrade_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -131,6 +132,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.recordSale,
         builder: (context, state) => const RecordSaleScreen(),
+      ),
+      GoRoute(
+        path: '${RoutePaths.saleDay}/:date',
+        builder: (context, state) {
+          final today = DateTime.now();
+          final day =
+              DateTime.tryParse(state.pathParameters['date'] ?? '') ??
+              DateTime(today.year, today.month, today.day);
+          return SaleDayScreen(day: DateTime(day.year, day.month, day.day));
+        },
       ),
       GoRoute(
         path: RoutePaths.recordExpense,

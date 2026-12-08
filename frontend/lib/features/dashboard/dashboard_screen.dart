@@ -160,7 +160,13 @@ class _DashboardBody extends ConsumerWidget {
                 AppSpacing.gapXl,
               ],
               SectionHeader(title: context.l10n.dashboardMoneyThisPeriod),
-              MoneySummary(summary: summary, seesProfit: seesProfit),
+              MoneySummary(
+                summary: summary,
+                seesProfit: seesProfit,
+                onWithdrawalsTap: access.isOwner
+                    ? () => context.push(RoutePaths.withdrawals)
+                    : null,
+              ),
               if (access.isOwner &&
                   summary.costOfGoodsIsEstimate &&
                   !summary.typedShareAnswered) ...[
@@ -192,9 +198,11 @@ class _DashboardBody extends ConsumerWidget {
                   ),
                   AppSpacing.gapMd,
                 ],
-                if (access.isOwner)
-                  _WithdrawalPrompt(total: summary.withdrawalsTotal),
               ],
+              // Always there for the owner: it used to appear only once the
+              // period had a sale or expense, so a quiet day had no way in.
+              if (access.isOwner)
+                _WithdrawalPrompt(total: summary.withdrawalsTotal),
               AppSpacing.gapXl,
             ],
           ),

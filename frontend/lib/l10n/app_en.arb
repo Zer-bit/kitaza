@@ -10,7 +10,6 @@
   "recordDelete": "Delete",
   "recordDeleteTitle": "Delete this?",
   "recordDeleteMessage": "It is taken out of your totals. You can record it again if this was a mistake.",
-  "recordDeleteKeep": "Keep it",
   "commonAmount": "Amount",
   "commonEnterAmount": "Enter an amount",
   "commonEmail": "Email",
@@ -131,6 +130,30 @@
       "amount": {}
     }
   },
+  "dashboardTookOut": "You took out",
+  "dashboardLeftInBusiness": "Left in the business",
+  "countLeft": "You took out {taken}, so {left} is left in the business.",
+  "@countLeft": {
+    "placeholders": {
+      "taken": {},
+      "left": {}
+    }
+  },
+  "countTookMore": "You took out {taken}, which is {short} more than you earned.",
+  "@countTookMore": {
+    "placeholders": {
+      "taken": {},
+      "short": {}
+    }
+  },
+  "reportWithdrawalsTitle": "Money you took out",
+  "reportWithdrawalsTotal": "{amount} this period",
+  "@reportWithdrawalsTotal": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "reportWithdrawalsSeeAll": "See all",
   "dashboardWithdrawalsPrompt": "Record money you take for personal use",
   "dashboardYouEarned": "You earned",
   "dashboardYouLost": "You lost",
@@ -395,11 +418,25 @@
       "amount": {}
     }
   },
-  "saleVoidTitle": "Void this sale?",
+  "saleLineQuantityPrice": "{quantity} × {price}",
+  "@saleLineQuantityPrice": {
+    "placeholders": {
+      "quantity": {},
+      "price": {}
+    }
+  },
+  "saleDayItemsSold": "{quantity} items sold",
+  "@saleDayItemsSold": {
+    "placeholders": {
+      "quantity": {}
+    }
+  },
+  "saleDayEmpty": "No sales on this day",
+  "saleDayOpenHint": "Opens every sale on this day",
+  "saleVoidTitle": "Delete this sale?",
   "saleVoidMessage": "The amount is removed from your totals and any stock is put back.",
-  "saleVoidKeep": "Keep it",
-  "saleVoidConfirm": "Void sale",
-  "saleVoided": "Sale voided.",
+  "saleVoidConfirm": "Delete",
+  "saleVoided": "Sale deleted.",
   "salePickerSearch": "Search product or scan code",
   "salePickerEmptyTitle": "No products yet",
   "salePickerEmptyMessage": "You can still record the sale by typing the amount on the keypad.",
@@ -456,6 +493,15 @@
   "productSave": "Save product",
   "productSaved": "Product saved.",
   "productSaveFailed": "Could not save the product.",
+  "productDelete": "Delete product",
+  "productDeleteTitle": "Delete {name}?",
+  "@productDeleteTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "productDeleteMessage": "Past sales keep its name. It stops showing in your products, at the counter and in the scanner.",
+  "productDeleted": "Product deleted.",
   "productSearch": "Search products",
   "productEmptyTitle": "No products yet",
   "productEmptyMessage": "Adding your regular items makes each sale one tap, and lets Kitaza tell you which ones actually earn.",
@@ -853,13 +899,13 @@
   "permissionRecordExpensesHint": "Write down what the store spends",
   "permissionViewProfit": "See profit and costs",
   "permissionViewProfitHint": "Cost prices, profit, expenses and the health score. Without this, costs never reach their phone.",
-  "permissionDeleteRecords": "Void and delete",
-  "permissionDeleteRecordsHint": "Void sales and delete expenses. Every void is kept in the activity log.",
+  "permissionDeleteRecords": "Delete records",
+  "permissionDeleteRecordsHint": "Delete sales and expenses. Every deletion is kept in the activity log.",
   "staffSells": "Sells",
   "staffShortProducts": "products",
   "staffShortExpenses": "expenses",
   "staffShortProfit": "profit",
-  "staffShortDelete": "voids",
+  "staffShortDelete": "deletes",
   "staffDevices": "{count, plural, =0{Not signed in yet} =1{Signed in on 1 phone} other{Signed in on {count} phones}}",
   "@staffDevices": {
     "placeholders": {
@@ -957,11 +1003,11 @@
     }
   },
   "activityTitle": "Activity",
-  "activityTileHint": "Who recorded, changed and voided what",
+  "activityTileHint": "Who recorded, changed and deleted what",
   "activityFilterAll": "Everything",
-  "activityFilterRemovals": "Voids and deletions",
+  "activityFilterRemovals": "Deletions",
   "activityEmptyTitle": "Nothing here yet",
-  "activityEmptyMessage": "Sales, changes and voids from every phone are listed here, with who made them.",
+  "activityEmptyMessage": "Sales, changes and deletions from every phone are listed here, with who made them.",
   "activityShowOlder": "Show older",
   "activitySaleRecorded": "{name} recorded a sale of {amount}",
   "@activitySaleRecorded": {
@@ -970,7 +1016,7 @@
       "amount": {}
     }
   },
-  "activitySaleVoided": "{name} voided a sale of {amount}",
+  "activitySaleVoided": "{name} deleted a sale of {amount}",
   "@activitySaleVoided": {
     "placeholders": {
       "name": {},
@@ -1464,7 +1510,7 @@
   "guideRecordingSalesStep4Title": "Save",
   "guideRecordingSalesStep4Body": "That is it. The sale is on the phone straight away, and the stock count goes down by itself.",
   "guideRecordingSalesStep5Title": "If you get one wrong",
-  "guideRecordingSalesStep5Body": "Open Sales, find it, and void it. Nothing is erased quietly: the sale is marked void and the stock goes back on the shelf.",
+  "guideRecordingSalesStep5Body": "Open Sales, find it, and tap Delete. Nothing is erased quietly: the deletion stays in the activity log and the stock goes back on the shelf.",
   "guideWhatYouSellTitle": "What you sell",
   "guideWhatYouSellSummary": "Your prices, your stock, and the one field that decides whether Kitaza can tell you your profit.",
   "guideWhatYouSellStep1Title": "Add an item",
@@ -1522,7 +1568,7 @@
   "guideYourHelpersStep1Title": "Add the person first",
   "guideYourHelpersStep1Body": "In Settings, open Team and add them by name. Kitaza gives you a short code for them to type into their own phone.",
   "guideYourHelpersStep2Title": "Choose what they can see",
-  "guideYourHelpersStep2Body": "Everyone can sell. You decide separately whether they can change prices, record expenses, see your profit, or void a sale.",
+  "guideYourHelpersStep2Body": "Everyone can sell. You decide separately whether they can change prices, record expenses, see your profit, or delete a sale.",
   "guideYourHelpersStep3Title": "Their phone and yours agree",
   "guideYourHelpersStep3Body": "A sale rung up at the counter shows on your phone within seconds. Both phones keep working when the signal drops, and catch up afterwards.",
   "guideYourHelpersStep4Title": "If a phone goes missing",

@@ -14,6 +14,7 @@ abstract final class RoutePaths {
   static const String dashboard = '/';
   static const String recordSale = '/sales/new';
   static const String saleHistory = '/sales';
+  static const String saleDay = '/sales/day';
   static const String recordExpense = '/expenses/new';
   static const String expenseHistory = '/expenses';
   static const String products = '/products';
@@ -31,6 +32,12 @@ abstract final class RoutePaths {
   static const String privacy = '/settings/privacy';
   static const String closeAccount = '/settings/privacy/close';
   static const String legal = '/legal';
+
+  /// One day's sales, by its local date: `/sales/day/2026-12-07`.
+  static String saleDayFor(DateTime day) =>
+      '$saleDay/${day.year.toString().padLeft(4, '0')}-'
+      '${day.month.toString().padLeft(2, '0')}-'
+      '${day.day.toString().padLeft(2, '0')}';
 
   /// One legal document. Named in the path so a link keeps working.
   static String legalFor(LegalDocument document) =>

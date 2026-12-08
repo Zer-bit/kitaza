@@ -4,6 +4,7 @@ import 'package:kitaza_app/data/local/dao/costing_dao.dart';
 import 'package:kitaza_app/data/local/dao/dashboard_dao.dart';
 import 'package:kitaza_app/data/local/dao/product_dao.dart';
 import 'package:kitaza_app/data/local/dao/report_dao.dart';
+import 'package:kitaza_app/data/local/dao/withdrawal_dao.dart';
 import 'package:kitaza_app/data/models/expense_category.dart';
 import 'package:kitaza_app/data/models/product.dart';
 import 'package:kitaza_app/data/models/report_period.dart';
@@ -42,6 +43,7 @@ void main() {
     reports = ReportRepository(
       reports: ReportDao(db),
       costing: CostingDao(db),
+      withdrawals: WithdrawalDao(db),
       storeId: testStoreId,
     );
   });

@@ -273,7 +273,7 @@ open to all staff with `cost_price` zeroed for those without it.
 |---|---|---|
 | GET/POST | `/products` | `POST` upserts on a client-supplied `id`. |
 | GET | `/products/low-stock` | Counted items (`track_stock`) at or below the reorder level. |
-| GET/DELETE | `/products/{product_id}` | Delete is a soft delete. |
+| GET/DELETE | `/products/{product_id}` | Delete is a soft delete that also clears the barcode, so a new product can use it. |
 | GET/POST | `/stock-movements` | `stock_in`, `stock_out`, `adjustment`, `spoilage`. Idempotent on `id`. |
 | GET | `/inventory/valuation` | Stock value at cost and at selling price. |
 | GET/POST | `/sales` | Totals are recomputed server-side from the line items. |
@@ -364,8 +364,8 @@ Rules the server applies:
 - **Sale lines keep the device's ids** when sent, so pulling a sale back never
   duplicates its lines.
 - **Deletions run last.** `entity` is `sale` (voids and restores stock),
-  `expense`, `withdrawal` or `product`. Deleting something already gone is a
-  success.
+  `expense`, `withdrawal` or `product` (which also frees its barcode).
+  Deleting something already gone is a success.
 - **Rows are independent.** One refused row never blocks the rest.
 - **Each row is checked against the sender's permissions.** A staff phone
   that queued something it may not do gets that row refused with a reason

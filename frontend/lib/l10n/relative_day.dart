@@ -40,4 +40,14 @@ extension RelativeDay on AppLocalizations {
       _ => DayFormatter.fullDate(local),
     };
   }
+
+  /// A day with its date, for cards that each stand for one day:
+  /// "Yesterday · 7 Dec", "Mon · 2 Dec", then the full date further back.
+  String dayWithDate(DateTime value) {
+    final heading = dayHeading(value);
+    final full = DayFormatter.fullDate(value);
+    return heading == full
+        ? full
+        : commonSeparator(heading, DayFormatter.dayMonth(value));
+  }
 }

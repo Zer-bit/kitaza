@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/dashboard_summary.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/money_text.dart';
 import '../../../shared/widgets/stat_card.dart';
 
 /// The money section: what the owner earned, big, then the two figures it
@@ -16,9 +17,13 @@ class MoneySummary extends StatelessWidget {
     super.key,
     required this.summary,
     required this.seesProfit,
+    this.onWithdrawalsTap,
   });
 
   final DashboardSummary summary;
+
+  /// Opens Withdrawals; null for someone who may not record them.
+  final VoidCallback? onWithdrawalsTap;
 
   /// Without it, only takings are shown: the other figures are worked out
   /// from costs this phone was never sent.
@@ -39,6 +44,10 @@ class MoneySummary extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _EarnedCard(profit: summary.netProfit),
+        if (summary.withdrawalsTotal > 0) ...[
+          AppSpacing.gapSm,
+          _TakenOutCard(summary: summary, onTap: onWithdrawalsTap),
+        ],
         AppSpacing.gapMd,
         IntrinsicHeight(
           child: Row(
@@ -123,6 +132,74 @@ class _EarnedCard extends StatelessWidget {
   }
 }
 
+/// "You took out ₱150 · Left in the business ₱50": the subtraction owners
+/// expect, kept beside "You earned" rather than inside it, so profit stays
+/// a measure of the store and not of what the household needed that week.
+class _TakenOutCard extends StatelessWidget {
+  const _TakenOutCard({required this.summary, this.onTap});
+
+  final DashboardSummary summary;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    // Wraps the amount under its label when large text leaves no room
+    // beside it.
+    Widget line(String label, Widget amount) => Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.sm,
+      children: [
+        Text(label, style: theme.textTheme.bodyLarge),
+        amount,
+      ],
+    );
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.cardAll,
+        child: Padding(
+          padding: AppSpacing.cardPadding,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    line(
+                      l10n.dashboardTookOut,
+                      Text(
+                        PesoFormatter.format(summary.withdrawalsTotal),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    AppSpacing.gapXs,
+                    line(
+                      l10n.dashboardLeftInBusiness,
+                      MoneyText(
+                        summary.leftInBusiness,
+                        size: 18,
+                        colorBySign: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// One sentence built from the owner's own numbers, the way we would explain
 /// it to them in person. Says "about" when keypad sales make the puhunan an
 /// estimate.
@@ -165,6 +242,20 @@ abstract final class HowCountedSheet {
       },
     ].join(' ');
   }
+
+  /// What taking money out left, in the owner's numbers; null when nothing
+  /// was taken out.
+  static String? takenOutSentence(
+    AppLocalizations l10n,
+    DashboardSummary summary,
+  ) {
+    if (summary.withdrawalsTotal <= 0) return null;
+    final taken = PesoFormatter.format(summary.withdrawalsTotal);
+    final left = summary.leftInBusiness;
+    return left >= 0
+        ? l10n.countLeft(taken, PesoFormatter.format(left))
+        : l10n.countTookMore(taken, PesoFormatter.format(-left));
+  }
 }
 
 class _HowCounted extends StatelessWidget {
@@ -178,7 +269,9 @@ class _HowCounted extends StatelessWidget {
     final theme = Theme.of(context);
     final missing = summary.uncostedProductIds.length;
 
+    final takenOut = HowCountedSheet.takenOutSentence(l10n, summary);
     final notes = [
+      ?takenOut,
       if (summary.costOfGoodsIsEstimate)
         l10n.countKeypadNote(summary.typedSaleCostPercent),
       if (missing > 0) l10n.countMissingCostNote(missing),
